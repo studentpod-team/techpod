@@ -1,0 +1,50 @@
+---
+const hasShot = Astro.slots.has('default');
+---
+<div class="ph" aria-hidden="true">
+  {hasShot ? (
+    <div class="ph__screen ph__screen--shot"><slot /></div>
+  ) : (
+    <div class="ph__screen">
+      <span class="ph__notch"></span>
+      <b class="hd"></b>
+      <div class="card"></div>
+      <div class="list"><i></i><i></i><i></i></div>
+      <div class="tabs"><i></i><i></i><i></i><i></i></div>
+    </div>
+  )}
+</div>
+
+<style>
+  .ph { width: 100%; aspect-ratio: 9 / 19; padding: 3.5%; background: #0a0a0a; border-radius: 18% / 8.5%; box-shadow: var(--shadow-lg); }
+  .ph__screen { position: relative; height: 100%; display: flex; flex-direction: column; gap: 5%; padding: 9% 8% 6%; background: #fff; border-radius: 15% / 7.2%; overflow: hidden; }
+  /* With a real screenshot the frame follows the image's own ratio: the whole screen shows, uncropped. */
+  .ph:has(.ph__screen--shot) { aspect-ratio: auto; }
+  .ph__screen--shot { padding: 0; display: block; height: auto; }
+  .ph__screen--shot :global(img) { display: block; width: 100%; height: auto; }
+  .ph__notch { position: absolute; top: 2.5%; left: 50%; width: 30%; height: 3%; translate: -50% 0; background: #0a0a0a; border-radius: 99px; }
+  .hd { display: block; height: 4%; width: 55%; margin-top: 6%; background: #0a0a0a; border-radius: 4px; }
+  .card { height: 26%; background: linear-gradient(145deg, #0a0a0a, #3a3a3d); border-radius: 14px; }
+  .list { display: grid; gap: 7%; flex: 1; align-content: start; }
+  .list i { height: 8px; border-radius: 4px; background: #e8e8ed; }
+  .list i:nth-child(2) { width: 70%; } .list i:nth-child(3) { width: 85%; }
+  .tabs { display: flex; justify-content: space-between; padding-top: 6%; border-top: 1px solid var(--color-border); }
+  .tabs i { width: 14%; aspect-ratio: 1; border-radius: 50%; background: #d2d2d7; }
+  .tabs i:first-child { background: var(--color-accent); }
+  /* Services story: the placeholder app builds in each time its slide becomes active. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.story__visual.is-active) .hd { animation: rise-in 700ms var(--ease-out) 150ms both; }
+    :global(.story__visual.is-active) .card { animation: rise-in 900ms var(--ease-out) 300ms both; }
+    :global(.story__visual.is-active) .list i { animation: rise-in 700ms var(--ease-out) both; }
+    :global(.story__visual.is-active) .list i:nth-child(1) { animation-delay: 550ms; }
+    :global(.story__visual.is-active) .list i:nth-child(2) { animation-delay: 650ms; }
+    :global(.story__visual.is-active) .list i:nth-child(3) { animation-delay: 750ms; }
+    :global(.story__visual.is-active) .tabs i { animation: pop 500ms var(--ease-out) both; }
+    :global(.story__visual.is-active) .tabs i:nth-child(1) { animation-delay: 800ms; }
+    :global(.story__visual.is-active) .tabs i:nth-child(2) { animation-delay: 870ms; }
+    :global(.story__visual.is-active) .tabs i:nth-child(3) { animation-delay: 940ms; }
+    :global(.story__visual.is-active) .tabs i:nth-child(4) { animation-delay: 1010ms; }
+  }
+  @keyframes rise-in { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes pop { from { opacity: 0; transform: scale(0.4); } }
+</style>

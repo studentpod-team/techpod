@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import Section from '../../components/Section.astro';
+import PricingPlan from './PricingPlan.astro';
+
+const plans = (await getCollection('pricing')).sort((a, b) => a.data.order - b.data.order);
+---
+<Section id="pricing" eyebrow="Pricing" title="Simple, transparent pricing.">
+  <div class="plans">
+    {plans.map((p, i) => <PricingPlan {...p.data} index={i} />)}
+  </div>
+  <p class="plans__note">Starting prices in SGD. Final pricing depends on scope.</p>
+</Section>
+
+<style>
+  .plans { display: grid; gap: var(--space-6); }
+  .plans__note { margin: var(--space-6) 0 0; font-size: 0.875rem; color: var(--color-text-muted); }
+  @media (min-width: 60rem) { .plans { grid-template-columns: repeat(3, 1fr); } }
+</style>

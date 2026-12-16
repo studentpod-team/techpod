@@ -1,0 +1,68 @@
+---
+import Button from '../../components/Button.astro';
+
+interface Props {
+  name: string; price: string; note: string; summary: string;
+  features: string[]; cta: string; featured: boolean; index: number;
+}
+const { name, price, note, summary, features, cta, featured, index } = Astro.props;
+---
+<article class:list={['plan', { 'plan--featured': featured }]} data-reveal data-plan-card style={`--i:${index}`}>
+  {featured && <span class="plan__badge">Most popular</span>}
+  <h3 class="plan__name">{name}</h3>
+  <p class="plan__price"><span class="plan__line"><span class="plan__line-in">{price}</span></span></p>
+  <p class="plan__note">{note}</p>
+  <p class="plan__summary">{summary}</p>
+  <ul class="plan__features">
+    {features.map((f, n) => <li style={`--n:${n}`}>{f}</li>)}
+  </ul>
+  <Button href="#contact" variant={featured ? 'inverse' : 'ghost'} plan={name}>{cta}</Button>
+</article>
+
+<style>
+  .plan { position: relative; isolation: isolate; display: flex; flex-direction: column; padding: var(--space-8); border: 1px solid var(--color-border); border-radius: var(--radius); }
+  .plan { transition: transform 400ms var(--ease-out), border-color 300ms; }
+  .plan:hover { transform: translateY(-4px); border-color: var(--color-accent); }
+  .plan--featured { background: var(--color-text); color: var(--color-bg); border-color: var(--color-text); --color-text-muted: var(--color-text-muted-inverse); --color-border: var(--color-border-inverse); }
+
+  /* Spotlight that follows the pointer (--mx/--my set in scripts/motion.ts; hover-capable devices only). */
+  .plan::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(18rem circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--color-accent) 14%, transparent), transparent 70%);
+    opacity: 0; transition: opacity 400ms var(--ease-out);
+  }
+  .plan--featured::before { background: radial-gradient(18rem circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.12), transparent 70%); }
+  .plan:hover::before { opacity: 1; }
+
+  .plan__badge {
+    position: absolute; top: var(--space-6); right: var(--space-6);
+    padding: 0.25rem 0.7rem; border-radius: var(--radius-pill);
+    background: var(--color-accent-tint); color: var(--color-accent-strong);
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em;
+  }
+
+  .plan__name { margin: 0; font-size: 1rem; font-weight: 600; color: var(--color-text-muted); }
+  .plan__price { margin: var(--space-4) 0 0; font-size: clamp(2rem, 2.4vw + 1rem, 3rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+  /* Masked line: the price slides up from behind its baseline when the card reveals. */
+  .plan__line { display: block; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+  .plan__line-in { display: inline-block; }
+  .plan__note { margin: var(--space-2) 0 var(--space-6); font-size: 0.8125rem; color: var(--color-text-muted); }
+  .plan__summary { margin: 0 0 var(--space-6); }
+  .plan__features { list-style: none; margin: 0 0 var(--space-8); padding: var(--space-6) 0 0; border-top: 1px solid var(--color-border); display: grid; gap: var(--space-4); flex: 1; align-content: start; }
+  .plan__features li { position: relative; padding-left: 1.75rem; color: var(--color-text-muted); }
+  /* Check mark */
+  .plan__features li::before {
+    content: ''; position: absolute; left: 0.2rem; top: 0.3em; width: 0.35rem; height: 0.65rem;
+    border: solid var(--color-accent); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+  }
+
+  /* Featured plan sits slightly higher on wide screens (uses `translate` so it never fights the reveal/hover transform). */
+  @media (min-width: 60rem) { .plan--featured { translate: 0 -0.5rem; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .plan__line-in { transform: translateY(115%); }
+    :global(.js) .plan.is-visible .plan__line-in { transform: none; transition: transform 1000ms var(--ease-out) calc(var(--i) * 90ms + 250ms); }
+    :global(.js) .plan__features li::before { transform: rotate(45deg) scale(0); }
+    :global(.js) .plan.is-visible .plan__features li::before { transform: rotate(45deg) scale(1); transition: transform 450ms var(--ease-out) calc(var(--i) * 90ms + 500ms + var(--n) * 90ms); }
+  }
+</style>

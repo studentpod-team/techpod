@@ -1,0 +1,27 @@
+---
+---
+<div class="bs" aria-hidden="true">
+  <div class="bs__iso">
+    <div class="slab slab--3"></div>
+    <div class="slab slab--2"></div>
+    <div class="slab slab--1"></div>
+  </div>
+</div>
+
+<style>
+  .bs { container-type: inline-size; width: 100%; aspect-ratio: 4 / 3; display: grid; place-items: center; }
+  .bs__iso { position: relative; width: 56cqw; aspect-ratio: 1; transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(-38deg); }
+  .slab { position: absolute; inset: 0; border-radius: 6cqw; border: 1px solid var(--color-text); transition: transform 700ms var(--ease-out); }
+  .slab--1 { background: #fff; transform: translateZ(0); }
+  .slab--2 { background: #e8e8ed; transform: translateZ(9cqw); }
+  .slab--3 { background: var(--color-accent); transform: translateZ(18cqw); }
+  .bs:hover .slab--2 { transform: translateZ(12cqw); }
+  .bs:hover .slab--3 { transform: translateZ(25cqw); }
+  /* Services story: slabs start stacked and lift apart when the slide becomes active (backwards fill keeps the hover lift working). */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.story__visual.is-active) .slab--3 { animation: apart 1000ms var(--ease-out) 250ms backwards, lift 5s ease-in-out 1.3s infinite; }
+    :global(.story__visual.is-active) .slab--2 { animation: apart 1000ms var(--ease-out) 150ms backwards, lift 5s ease-in-out 1.6s infinite; }
+  }
+  @keyframes apart { from { transform: translateZ(0); } }
+  @keyframes lift { 50% { translate: 0 0 2.5cqw; } }
+</style>

@@ -1,0 +1,35 @@
+---
+---
+<div class="dc" aria-hidden="true">
+  <svg viewBox="0 0 400 300" fill="none">
+    <rect x="1" y="1" width="398" height="298" rx="14" class="bg" />
+    <rect x="90" y="70" width="150" height="110" rx="16" class="box" />
+    {[[90, 70], [240, 70], [90, 180], [240, 180]].map(([x, y]) => <rect x={x - 5} y={y - 5} width="10" height="10" class="handle" />)}
+    <path d="M70 230 C 140 130, 250 280, 330 120" class="curve" />
+    <circle cx="70" cy="230" r="5" class="pt" /><circle cx="330" cy="120" r="5" class="pt" />
+    <circle cx="300" cy="235" r="11" fill="#0a0a0a" /><circle cx="328" cy="235" r="11" fill="#6e6e73" /><circle cx="356" cy="235" r="11" fill="#d2d2d7" />
+    <path class="cursor" d="M255 150 L255 186 L264 178 L271 193 L278 190 L271 175 L283 174 Z" fill="#0a0a0a" stroke="#fff" stroke-width="2" stroke-linejoin="round" />
+  </svg>
+</div>
+
+<style>
+  .dc { width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; box-shadow: var(--shadow-lg); background: radial-gradient(#d2d2d7 1px, transparent 1.2px) 0 0 / 16px 16px, #fff; }
+  svg { width: 100%; height: 100%; display: block; }
+  .bg { stroke: var(--color-border); }
+  .box { fill: #fff; stroke: #0a0a0a; stroke-width: 1.5; }
+  .handle { fill: #fff; stroke: #0a0a0a; stroke-width: 1.5; }
+  .curve { stroke: var(--color-accent); stroke-width: 2; stroke-linecap: round; }
+  .pt { fill: #fff; stroke: #0a0a0a; stroke-width: 2; }
+  /* Services story: draws in each time its slide becomes active; the cursor drift only runs while visible. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.story__visual.is-active) .box { animation: draw-box 1000ms var(--ease-out) 100ms both; }
+    :global(.story__visual.is-active) .handle,
+    :global(.story__visual.is-active) .pt { transform-box: fill-box; transform-origin: center; animation: pop 450ms var(--ease-out) 800ms both; }
+    :global(.story__visual.is-active) .curve { stroke-dasharray: 420; animation: draw 2.2s var(--ease-out) 600ms both; }
+    :global(.story__visual.is-active) .cursor { animation: drift 5s ease-in-out 1.6s infinite; }
+  }
+  @keyframes drift { 50% { transform: translate(-70px, 40px); } }
+  @keyframes draw { from { stroke-dashoffset: 420; } }
+  @keyframes draw-box { from { stroke-dasharray: 520; stroke-dashoffset: 520; } to { stroke-dasharray: 520; stroke-dashoffset: 0; } }
+  @keyframes pop { from { opacity: 0; transform: scale(0); } }
+</style>

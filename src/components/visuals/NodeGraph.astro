@@ -1,0 +1,31 @@
+---
+const nodes = [[70, 70], [330, 60], [60, 230], [340, 240], [200, 40], [200, 262]];
+---
+<div class="ng" aria-hidden="true">
+  <svg viewBox="0 0 400 300" fill="none">
+    {nodes.map(([x, y], i) => <line class="ln" x1="200" y1="150" x2={x} y2={y} style={`--i:${i}`} />)}
+    {nodes.map(([x, y], i) => <circle cx={x} cy={y} r="13" class="n" style={`--i:${i}`} />)}
+    <circle cx="200" cy="150" r="46" class="halo" />
+    <circle cx="200" cy="150" r="30" class="core" />
+  </svg>
+</div>
+
+<style>
+  .ng { width: 100%; aspect-ratio: 4 / 3; background: #fff; border: 1px solid var(--color-border); border-radius: 14px; box-shadow: var(--shadow-lg); }
+  svg { width: 100%; height: 100%; display: block; }
+  .ln { stroke: #0a0a0a; stroke-opacity: .35; stroke-width: 1.5; stroke-dasharray: 4 6; }
+  .n { fill: #fff; stroke: #0a0a0a; stroke-width: 2; }
+  .halo { stroke: var(--color-accent); stroke-opacity: .15; }
+  .core { fill: var(--color-accent); }
+  /* Services story: lines and nodes build outward from the core when the slide becomes active; loops only run while visible. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.story__visual.is-active) .core { transform-box: fill-box; transform-origin: center; animation: pop 600ms var(--ease-out) 100ms both; }
+    :global(.story__visual.is-active) .ln { animation: fade 700ms var(--ease-out) calc(250ms + var(--i) * 90ms) both, flow 2.4s linear infinite; }
+    :global(.story__visual.is-active) .n { transform-box: fill-box; transform-origin: center; animation: pop 500ms var(--ease-out) calc(450ms + var(--i) * 90ms) both; }
+    :global(.story__visual.is-active) .halo { transform-origin: 200px 150px; animation: pulse 3s ease-in-out 1s infinite; }
+  }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes pop { from { opacity: 0; transform: scale(0); } }
+  @keyframes flow { to { stroke-dashoffset: -20; } }
+  @keyframes pulse { 50% { transform: scale(1.18); stroke-opacity: .05; } }
+</style>

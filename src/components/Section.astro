@@ -1,0 +1,44 @@
+---
+import Container from './Container.astro';
+
+interface Props {
+  id: string;
+  eyebrow: string;
+  title: string;
+  /** Skip the built-in heading; the section renders its own <h2 id=`${id}-title`>. */
+  headless?: boolean;
+}
+const { id, eyebrow, title, headless = false } = Astro.props;
+---
+<section {id} class="section" aria-labelledby={`${id}-title`}>
+  <Container>
+    {!headless && (
+      <header class="section__head" data-reveal data-replay>
+        <p class="section__eyebrow">{eyebrow}</p>
+        <h2 id={`${id}-title`} class="section__title">{title}</h2>
+      </header>
+    )}
+    <slot />
+  </Container>
+</section>
+
+<style>
+  .section { padding-block: var(--section-space); border-top: 1px solid var(--color-border); }
+  .section__head { margin-bottom: var(--space-12); }
+  .section__eyebrow {
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-eyebrow);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-accent-strong);
+    font-weight: 600;
+  }
+  .section__title {
+    margin: 0;
+    font-size: var(--text-h2);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+</style>

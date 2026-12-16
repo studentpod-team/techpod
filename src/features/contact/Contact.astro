@@ -1,0 +1,155 @@
+---
+import Section from '../../components/Section.astro';
+import { site } from '../../config/site';
+
+const { email, whatsapp, phone } = site.contact;
+const { lead } = site.copy.contact;
+const services = ['Website', 'Mobile app', 'UI/UX design', 'AI & automation', 'Custom software'];
+---
+<div class="contact-wrap">
+<Section id="contact" eyebrow="Contact" title="Let's build something great.">
+  <div class="contact">
+    <div class="contact__info" data-reveal>
+      <p class="contact__lead">{lead}</p>
+
+      <div class="contact__email">
+        <a class="contact__big" href={`mailto:${email}`}>{email}</a>
+        <button type="button" class="copy" data-copy={email} aria-label="Copy email address">
+          <span class="copy__idle">Copy</span><span class="copy__done" aria-hidden="true">Copied ✓</span>
+        </button>
+        <span class="visually-hidden" role="status" aria-live="polite" data-copy-status></span>
+      </div>
+
+      <ul class="contact__list">
+        <li><span>Phone</span><a href={`tel:${phone.replace(/\s/g, '')}`}>{phone}<i aria-hidden="true">→</i></a></li>
+        <li><span>WhatsApp</span><a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer">Message us<i aria-hidden="true">→</i></a></li>
+      </ul>
+    </div>
+
+    <!-- Without JS this opens the visitor's mail client; with JS (scripts/motion.ts) it builds a clean, formatted email. -->
+    <form class="form" action={`mailto:${email}`} method="post" enctype="text/plain" data-contact-form data-email={email} data-whatsapp={whatsapp}>
+      <fieldset class="form__chips" data-reveal style="--i:0">
+        <legend>What do you need?</legend>
+        <div class="chips">
+          {services.map((sv) => <label class="chip"><input type="checkbox" name="services" value={sv} /><span>{sv}</span></label>)}
+        </div>
+        <p class="plan-chip" data-plan-chip hidden>
+          Interested in: <b data-plan-name></b>
+          <button type="button" data-plan-clear aria-label="Remove selected plan">×</button>
+        </p>
+      </fieldset>
+
+      <label data-reveal style="--i:1">Name
+        <input name="name" type="text" autocomplete="name" required />
+        <span class="hint">Please tell us your name.</span>
+      </label>
+      <label data-reveal style="--i:2">Email
+        <input name="email" type="email" autocomplete="email" required />
+        <span class="hint">Please enter a valid email address.</span>
+      </label>
+      <label data-reveal style="--i:3">Tell us about your project
+        <textarea name="message" rows="5" required></textarea>
+        <span class="hint">A few words about your project helps us reply properly.</span>
+      </label>
+
+      <div class="form__actions" data-reveal style="--i:4">
+        <button class="form__submit" type="submit" data-state="idle">
+          <span class="s-idle">Send enquiry</span>
+          <span class="s-busy" aria-hidden="true">Opening your email…</span>
+          <span class="s-done" aria-hidden="true">Done ✓</span>
+        </button>
+        <button class="form__wa" type="button" data-wa>Chat on WhatsApp</button>
+      </div>
+      <p class="form__status" role="status" aria-live="polite" data-form-status></p>
+    </form>
+  </div>
+</Section>
+</div>
+
+<style>
+  /* Opaque layer above the pinned pricing section. */
+  .contact-wrap { position: relative; z-index: 1; background: var(--color-bg); }
+
+  .contact { display: grid; gap: var(--space-12); }
+  .contact__lead { margin: 0; max-width: 32ch; font-size: var(--text-lead); color: var(--color-text-muted); }
+
+  /* The email is the focal point: display size, underline draws in on hover. */
+  .contact__email { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-top: var(--space-8); }
+  .contact__big {
+    font-size: clamp(1.25rem, 2.2vw + 0.5rem, 2.25rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; text-decoration: none; overflow-wrap: anywhere;
+    background: linear-gradient(var(--color-accent), var(--color-accent)) 0 100% / 0 2px no-repeat; padding-bottom: 4px;
+    transition: background-size 500ms var(--ease-out);
+  }
+  .contact__big:hover, .contact__big:focus-visible { background-size: 100% 2px; }
+  .copy {
+    position: relative; min-height: 2rem; padding: 0 0.9rem; border: 1px solid var(--color-border); border-radius: var(--radius-pill);
+    background: none; color: var(--color-text-muted); font: inherit; font-size: 0.8125rem; font-weight: 500; cursor: pointer;
+    transition: border-color 200ms, color 200ms, background-color 200ms;
+  }
+  .copy:hover { border-color: var(--color-accent); color: var(--color-text); }
+  .copy__done { position: absolute; inset: 0; display: grid; place-items: center; color: var(--color-accent-strong); opacity: 0; transition: opacity 200ms; }
+  .copy.is-copied { border-color: var(--color-accent); }
+  .copy.is-copied .copy__done { opacity: 1; background: var(--color-bg); border-radius: inherit; }
+
+  .contact__list { list-style: none; margin: var(--space-8) 0 0; padding: 0; border-top: 1px solid var(--color-border); }
+  .contact__list li { display: flex; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-4); border-bottom: 1px solid var(--color-border); }
+  .contact__list span { color: var(--color-text-muted); }
+  .contact__list a { display: inline-flex; gap: 0.5rem; text-decoration: none; transition: color 200ms; }
+  .contact__list a i { font-style: normal; color: var(--color-accent); transition: transform 300ms var(--ease-out); }
+  .contact__list a:hover { color: var(--color-accent-strong); }
+  .contact__list a:hover i { transform: translateX(4px); }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .form { display: grid; gap: var(--space-6); }
+  .form label { position: relative; display: grid; gap: var(--space-2); font-size: 0.875rem; font-weight: 500; transition: color 200ms; }
+  .form label:focus-within { color: var(--color-accent-strong); }
+  .form input:not([type='checkbox']), .form textarea {
+    font: inherit; padding: var(--space-4); color: var(--color-text);
+    background: var(--color-surface); border: 1px solid transparent; border-radius: var(--radius-sm);
+    transition: border-color 200ms, background-color 200ms, box-shadow 200ms;
+  }
+  .form input:not([type='checkbox']):hover, .form textarea:hover { border-color: var(--color-border); }
+  .form input:not([type='checkbox']):focus, .form textarea:focus { background: var(--color-bg); border-color: var(--color-accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent); }
+  .form textarea { resize: vertical; }
+  /* Validation hint appears only after the user has interacted (:user-invalid). */
+  .hint { display: none; font-size: 0.8125rem; font-weight: 400; color: #b42318; }
+  .form input:user-invalid, .form textarea:user-invalid { border-color: #b42318; }
+  .form input:user-invalid ~ .hint, .form textarea:user-invalid ~ .hint { display: block; }
+
+  /* Service chips: real checkboxes, styled as pills. */
+  .form__chips { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .form__chips legend { padding: 0; margin-bottom: var(--space-2); font-size: 0.875rem; font-weight: 500; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .chip { display: block; cursor: pointer; }
+  .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .chip span {
+    display: inline-block; padding: 0.5rem 0.95rem; border: 1px solid var(--color-border); border-radius: var(--radius-pill);
+    font-size: 0.875rem; font-weight: 500; color: var(--color-text);
+    transition: background-color 250ms, color 250ms, border-color 250ms, transform 250ms var(--ease-out);
+  }
+  .chip:hover span { border-color: var(--color-accent); }
+  .chip input:checked + span { background: var(--color-text); color: var(--color-on-accent); border-color: var(--color-text); }
+  .chip input:focus-visible + span { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+  .chip:active span { transform: scale(0.97); }
+  .plan-chip { display: inline-flex; align-items: center; gap: 0.5rem; margin: var(--space-4) 0 0; padding: 0.4rem 0.4rem 0.4rem 0.9rem; border-radius: var(--radius-pill); background: var(--color-accent-tint); color: var(--color-accent-strong); font-size: 0.875rem; }
+  .plan-chip[hidden] { display: none; }
+  .plan-chip button { width: 1.5rem; height: 1.5rem; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--color-accent-strong) 14%, transparent); color: inherit; font: inherit; line-height: 1; cursor: pointer; }
+  .plan-chip button:hover { background: color-mix(in srgb, var(--color-accent-strong) 26%, transparent); }
+
+  .form__actions { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+  .form__submit, .form__wa { min-height: 3rem; padding: 0 var(--space-8); border-radius: var(--radius-pill); cursor: pointer; font: inherit; font-weight: 600; transition: background-color 200ms, border-color 200ms, transform 200ms var(--ease-out); }
+  .form__submit { position: relative; flex: 1 1 12rem; border: 0; background: var(--color-text); color: var(--color-on-accent); }
+  .form__submit:hover { background: var(--color-accent-strong); }
+  .form__wa { border: 1px solid var(--color-border); background: none; color: var(--color-text); }
+  .form__wa:hover { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 6%, var(--color-bg)); }
+  .form__submit:active, .form__wa:active { transform: scale(0.98); }
+  /* Submit states: idle / busy / done (set from scripts/motion.ts). */
+  .s-busy, .s-done { display: none; }
+  .form__submit[data-state='busy'] .s-idle, .form__submit[data-state='done'] .s-idle { display: none; }
+  .form__submit[data-state='busy'] .s-busy, .form__submit[data-state='done'] .s-done { display: inline; }
+  .form__submit[data-state='done'] { background: var(--color-accent-strong); }
+  .form__status { min-height: 1.25rem; margin: 0; font-size: 0.875rem; color: var(--color-text-muted); }
+  .form__status a { color: var(--color-accent-strong); }
+
+  @media (min-width: 52rem) { .contact { grid-template-columns: 1fr 1fr; gap: var(--space-12) 6rem; } }
+</style>

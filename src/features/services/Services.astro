@@ -1,0 +1,120 @@
+---
+import { getCollection } from 'astro:content';
+import Section from '../../components/Section.astro';
+import BrowserMockup from '../../components/visuals/BrowserMockup.astro';
+import PhoneMockup from '../../components/visuals/PhoneMockup.astro';
+import DesignCanvas from '../../components/visuals/DesignCanvas.astro';
+import NodeGraph from '../../components/visuals/NodeGraph.astro';
+import BlocksStack from '../../components/visuals/BlocksStack.astro';
+
+const visuals = { browser: BrowserMockup, phone: PhoneMockup, canvas: DesignCanvas, graph: NodeGraph, blocks: BlocksStack };
+const services = (await getCollection('services'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map(({ data }) => ({ ...data, Visual: visuals[data.visual] }));
+---
+<Section id="services" eyebrow="Services" title="What we build." headless>
+  <div class="story" data-story>
+    <div class="story__sticky">
+      <header class="story__head">
+        <div class="story__headtext">
+          <p class="story__eyebrow">Services</p>
+          <h2 id="services-title" class="story__title">What we build.</h2>
+        </div>
+        <p class="story__count" aria-hidden="true"><span class="story__current" data-story-current>01</span> / {String(services.length).padStart(2, '0')}</p>
+      </header>
+      <div class="story__stage" aria-hidden="true">
+        {services.map(({ Visual, width }, i) => (
+          <div class:list={['story__visual', { 'is-active': i === 0 }]} data-story-visual style={`--w:${width}`}>
+            <Visual />
+          </div>
+        ))}
+      </div>
+      <div class="story__dots">
+        {services.map((sv, i) => (
+          <button type="button" class:list={['dot', { 'is-active': i === 0 }]} data-story-dot aria-label={`Go to ${sv.name}`} aria-current={i === 0 ? 'true' : undefined}></button>
+        ))}
+      </div>
+    </div>
+    <ol class="story__list">
+      {services.map((s, i) => (
+        <li class:list={['svc', { 'is-active': i === 0 }]} data-story-item>
+          <span class="svc__num">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="svc__name">{s.name}</h3>
+          <p class="svc__text">{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Section>
+
+<style>
+  /* Sticky visual + scrolling text: the active service swaps the visual (scripts/motion.ts). */
+  .story { display: grid; gap: var(--space-6); }
+  /* Heading + visual stay pinned together while the service list scrolls. */
+  .story__sticky {
+    position: sticky; top: var(--nav-height); z-index: 2;
+    padding-block: var(--space-4); background: var(--color-bg);
+  }
+  .story__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-4); }
+  .story__headtext { display: flex; align-items: baseline; gap: var(--space-4); }
+  /* Step counter: tabular digits; the number ticks up when the active service changes. */
+  .story__count { margin: 0; font-size: var(--text-eyebrow); font-weight: 600; letter-spacing: 0.1em; font-variant-numeric: tabular-nums; color: var(--color-text-muted); white-space: nowrap; }
+  .story__current { display: inline-block; color: var(--color-accent-strong); }
+  .story__current.tick { animation: tick 450ms var(--ease-out); }
+  @keyframes tick { from { opacity: 0; transform: translateY(40%); } }
+  .story__dots { display: none; }
+  .story__eyebrow { margin: 0; font-size: var(--text-eyebrow); font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-accent-strong); }
+  .story__title { margin: 0; font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; }
+  .story__stage {
+    height: 30svh; display: grid; place-items: center;
+    background: var(--color-surface); border-radius: var(--radius); overflow: hidden;
+  }
+  .story__visual {
+    grid-area: 1 / 1; width: var(--w); max-height: 88%; display: grid; place-items: center;
+    opacity: 0; transform: translateY(1.5rem) scale(0.96);
+    transition: opacity 600ms var(--ease-out), transform 700ms var(--ease-out), filter 600ms var(--ease-out);
+  }
+  .story__visual.is-active { opacity: 1; transform: none; }
+  /* Focus-pull on swap: the incoming visual sharpens from a slight blur. */
+  @media (prefers-reduced-motion: no-preference) {
+    .story__visual:not(.is-active) { filter: blur(4px); }
+  }
+  .story__list { list-style: none; margin: 0; padding: 0; }
+  .svc {
+    position: relative; cursor: pointer;
+    display: grid; grid-template-columns: 2.5rem 1fr; gap: var(--space-2) var(--space-6);
+    align-content: center; min-height: 44svh; padding-block: var(--space-8);
+    border-bottom: 1px solid var(--color-border);
+  }
+  /* Only the large type dims (so body text keeps its contrast); the active item gains a teal hairline and a small nudge. */
+  .svc__num, .svc__name { opacity: 0.5; transition: opacity 400ms, color 400ms; }
+  .svc__name, .svc__text { transition: opacity 400ms, color 400ms, transform 600ms var(--ease-out); }
+  .svc::before { content: ''; position: absolute; top: -1px; left: 0; width: 2.5rem; height: 1px; background: var(--color-accent); transform: scaleX(0); transform-origin: left; transition: transform 700ms var(--ease-out); }
+  .svc.is-active::before { transform: none; }
+  .svc.is-active .svc__num, .svc.is-active .svc__name { opacity: 1; }
+  .svc.is-active .svc__num { color: var(--color-accent-strong); font-weight: 600; }
+  .svc.is-active .svc__name, .svc.is-active .svc__text { transform: translateX(8px); }
+  .svc.is-active .svc__text { color: var(--color-text-soft); }
+  .svc__num { grid-row: span 2; color: var(--color-text-muted); font-variant-numeric: tabular-nums; padding-top: 0.5rem; }
+  .svc__name { margin: 0; font-size: clamp(1.75rem, 3vw + 0.5rem, 3.25rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.05; }
+  .svc__text { margin: 0; color: var(--color-text-muted); max-width: 40ch; }
+
+  @media (min-width: 62rem) {
+    .story { grid-template-columns: 1.1fr 1fr; gap: 6rem; align-items: start; }
+    .story__sticky { top: calc(var(--nav-height) + var(--space-4)); }
+    .story__head { align-items: flex-end; margin-bottom: var(--space-6); }
+    .story__headtext { display: block; }
+    .story__eyebrow { margin-bottom: var(--space-4); }
+    .story__dots { display: flex; align-items: center; gap: 0.25rem; margin-top: var(--space-4); }
+    .dot { position: relative; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; background: none; cursor: pointer; }
+    .dot::after { content: ''; position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; border-radius: 99px; background: var(--color-border); translate: -50% -50%; transition: width 400ms var(--ease-out), background-color 300ms; }
+    .dot:hover::after { background: var(--color-text-muted); }
+    .dot.is-active::after { width: 1.25rem; background: var(--color-accent); }
+    .story__title { font-size: var(--text-h2); }
+    .story__stage { height: min(30rem, calc(100svh - var(--nav-height) - 19.5rem)); }
+    .svc { min-height: 68svh; grid-template-columns: 3rem 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .story__visual { transition: none; }
+  }
+</style>

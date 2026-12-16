@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import Section from '../../components/Section.astro';
+import ProjectCard from './ProjectCard.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+<Section id="projects" eyebrow="Featured projects" title="Selected work.">
+  <div class="grid" data-projects>
+    <div class="rail" aria-hidden="true"><div class="rail__bar"><span class="rail__fill"></span></div></div>
+    {projects.map((p, i) => <ProjectCard {...p.data} index={i} />)}
+  </div>
+  <!-- Decorative cursor follower; positioned by scripts/motion.ts on hover-capable devices only. -->
+  <div class="cursor-pill" data-cursor-pill aria-hidden="true"><span class="cursor-pill__in">View <span>↗</span></span></div>
+</Section>
+
+<style>
+  .grid { position: relative; display: grid; gap: 0; view-timeline: --work block; }
+
+  /* Progress rail: a hairline that fills as you move through the work (scroll-driven; Chromium/Safari, wide screens). */
+  .rail { display: none; }
+  @supports (animation-timeline: view()) {
+    @media (min-width: 52rem) and (prefers-reduced-motion: no-preference) {
+      .rail { display: block; position: absolute; top: 0; bottom: 0; left: calc(var(--gutter) * -0.5); width: 2px; pointer-events: none; }
+      .rail__bar { position: sticky; top: calc(50svh - 10rem); height: 20rem; background: var(--color-border); border-radius: 2px; overflow: hidden; }
+      .rail__fill { position: absolute; inset: 0; background: var(--color-accent); transform-origin: top; animation: rail-fill linear both; animation-timeline: --work; animation-range: cover 15% cover 85%; }
+    }
+  }
+  @keyframes rail-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+  /* Cursor-following "View" pill. Hidden unless motion.ts activates it (fine pointer + hover + motion allowed). */
+  .cursor-pill { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; display: none; will-change: transform; }
+  .cursor-pill.is-ready { display: block; }
+  .cursor-pill__in {
+    display: inline-flex; gap: 0.35em; align-items: center; transform: translate(18px, 18px) scale(0.6); opacity: 0;
+    padding: 0.55rem 1rem; border-radius: var(--radius-pill); background: var(--color-accent-strong); color: var(--color-on-accent);
+    font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap;
+    transition: opacity 250ms var(--ease-out), transform 400ms var(--ease-out);
+  }
+  .cursor-pill.is-on .cursor-pill__in { opacity: 1; transform: translate(18px, 18px) scale(1); }
+</style>

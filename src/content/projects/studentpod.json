@@ -1,0 +1,9 @@
+{
+  "title": "Studentpod",
+  "category": "EdTech Platform \u00b7 Web",
+  "description": "An all-in-one hub for high-school students: courses and upskilling, AI career guidance, internships, jobs and student discounts in one place.",
+  "image": "../../assets/projects/studentpod.webp",
+  "device": "desktop",
+  "url": "https://studentpod.co/",
+  "order": 1
+}

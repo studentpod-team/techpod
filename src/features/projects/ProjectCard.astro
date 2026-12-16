@@ -1,0 +1,154 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import BrowserMockup from '../../components/visuals/BrowserMockup.astro';
+import PhoneMockup from '../../components/visuals/PhoneMockup.astro';
+
+interface Props {
+  title: string;
+  category: string;
+  description: string;
+  image: ImageMetadata;
+  device: 'desktop' | 'phone';
+  url: string;
+  index: number;
+}
+const { title, category, description, image, device, url, index } = Astro.props;
+const flip = index % 2 === 1;
+const alt = `${title} ${device === 'phone' ? 'app' : 'website'} screenshot`;
+const sizes = device === 'phone' ? '300px' : '(min-width: 52rem) 62vw, 95vw';
+---
+<article class:list={['project', { 'project--flip': flip, 'project--phone': device === 'phone' }]}>
+  <div class="project__stage" data-reveal data-replay>
+    <div class="project__mock" style={device === 'phone' ? '--w:auto' : '--w:88%'}>
+      {device === 'phone'
+        ? <PhoneMockup><Image src={image} alt={alt} widths={[260, 520]} {sizes} loading="lazy" /></PhoneMockup>
+        : <BrowserMockup><Image src={image} alt={alt} widths={[640, 1100, 1440, 1800]} {sizes} loading="lazy" /></BrowserMockup>}
+    </div>
+  </div>
+  <div class="project__meta" data-reveal data-replay>
+    <span class="project__ghost" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+    <span class="project__rule rv" aria-hidden="true" style="--i:0"></span>
+    <p class="project__cat rv" style="--i:1"><span class="visually-hidden">Project {index + 1}: </span>{category}</p>
+    <h3 class="project__title">
+      <a class="project__link" href={url} target="_blank" rel="noopener noreferrer">
+        <span class="project__line"><span class="project__line-in">{title}<span class="visually-hidden"> (opens in a new tab)</span> <span aria-hidden="true" class="project__arrow">↗</span></span></span>
+      </a>
+    </h3>
+    <p class="project__desc rv" style="--i:3">{description}</p>
+  </div>
+</article>
+
+<style>
+  /* One project per screen: every card fills the viewport and centres its content,
+     and every stage shares the same ratio so desktop and phone projects weigh the same. */
+  .project { position: relative; display: grid; gap: var(--space-8); align-items: center; padding-block: var(--space-12); }
+  .project__stage {
+    position: relative; display: grid; place-items: center;
+    aspect-ratio: 16 / 11; max-height: calc(100svh - 8rem);
+  }
+  .project--phone .project__mock { width: 27% !important; }
+  /* Calm, soft shade instead of a panel background */
+  .project__mock :global(.bm), .project__mock :global(.ph) {
+    box-shadow: 0 40px 70px -36px rgba(15, 23, 42, 0.28), 0 10px 24px -12px rgba(15, 23, 42, 0.14);
+  }
+  .project__mock { width: var(--w); transition: transform 800ms var(--ease-out), scale 1.4s var(--ease-out); }
+  /* Entrance: the stage unmasks (clip-path wipe) while the mockup settles from a slight zoom;
+     the text then rises in sequence via the shared [data-reveal] + --i stagger. */
+  .js .project__stage[data-reveal] {
+    opacity: 1; transform: none;
+    clip-path: inset(12% 10% 12% 10% round var(--radius));
+    transition: clip-path 1.2s var(--ease-out);
+  }
+  .js .project__stage[data-reveal].is-visible { clip-path: inset(-4rem); }
+  .js .project__stage[data-reveal] .project__mock { scale: 1.12; }
+  .js .project__stage[data-reveal].is-visible .project__mock { scale: 1; }
+  /* ---- Shared motion language: ease-out only; transform/opacity/clip-path only; <= 8% scrubbed travel. ---- */
+
+  /* Meta column. The container only carries the reveal state (.is-visible); children animate off it. */
+  .project__meta { position: relative; isolation: isolate; transition: opacity 500ms var(--ease-out); }
+  .js .project__meta[data-reveal] { opacity: 1; transform: none; transition: opacity 500ms var(--ease-out); }
+
+  .project__rule { display: block; width: 3rem; height: 1px; margin-bottom: var(--space-4); background: var(--color-accent); transform-origin: left; }
+  .project__cat { margin: 0 0 var(--space-4); font-size: var(--text-eyebrow); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-text-muted); }
+  .project__title { margin: 0; font-size: clamp(1.75rem, 3vw + 0.5rem, 3rem); letter-spacing: -0.035em; line-height: 1.05; font-weight: 600; }
+  .project__link { text-decoration: none; }
+  .project__link::after { content: ''; position: absolute; inset: 0; } /* whole card is clickable */
+  /* Masked line: the title slides up from behind its own baseline. Padding/negative margin keep descenders unclipped. */
+  .project__line { display: block; overflow: hidden; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+  .project__line-in {
+    position: relative; z-index: 1; /* sits above the card-wide link overlay so hovering the text itself is detectable */
+    display: inline-block;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 0.06em no-repeat;
+    transition: background-size 500ms var(--ease-out);
+  }
+  .project:hover .project__line-in, .project__link:focus-visible .project__line-in { background-size: 100% 0.06em; }
+  .project__arrow { color: var(--color-accent); display: inline-block; opacity: 0; transform: translate(-4px, 4px); transition: 300ms var(--ease-out); }
+  .project:hover .project__arrow, .project__link:focus-visible .project__arrow { opacity: 1; transform: none; }
+  .project__desc { margin: var(--space-4) 0 0; color: var(--color-text-muted); max-width: 40ch; }
+  .project__ghost { display: none; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Mockup: calmer shadow, with a gentle lift on hover. */
+  .project__mock :global(.bm), .project__mock :global(.ph) { transition: box-shadow 700ms var(--ease-out); }
+  .project:hover .project__mock :global(.bm), .project:hover .project__mock :global(.ph) {
+    box-shadow: 0 50px 80px -34px rgba(15, 23, 42, 0.34), 0 14px 28px -12px rgba(15, 23, 42, 0.16);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Staggered rise for the small text, the hairline draws in, the title slides up. Starts after the stage begins unmasking. */
+    .js .project__meta .rv { opacity: 0; transform: translateY(0.75rem); transition: opacity 800ms var(--ease-out), transform 900ms var(--ease-out); transition-delay: calc(var(--i) * 110ms + 250ms); }
+    .js .project__meta .project__rule { transform: scaleX(0); transition: transform 1000ms var(--ease-out) 150ms; }
+    .js .project__meta.is-visible .rv { opacity: 1; transform: none; }
+    .js .project__meta.is-visible .project__rule { transform: none; }
+    .js .project__line-in { transform: translateY(115%); transition: transform 1000ms var(--ease-out) 380ms, background-size 500ms var(--ease-out); }
+    .js .project__meta.is-visible .project__line-in { transform: none; }
+
+    /* One-time light sweep across the stage as it unmasks ("screen turning on"). */
+    .js .project__stage::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+      background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.5) 50%, transparent 62%);
+      transform: translateX(-120%); transition: transform 1.6s var(--ease-out) 500ms;
+    }
+    .js .project__stage.is-visible::after { transform: translateX(120%); }
+
+    /* Hover: mockup lifts slightly (the hover transform is separate from the scrubbed translate/scale). */
+    .project:hover .project__mock { transform: scale(1.03) translateY(-1.5%); }
+  }
+
+  /* Active project: while one is centred, the others' text recedes (set from scripts/motion.ts). Mockups never dim. */
+  :global(.grid.has-focus) .project:not(.is-active) .project__meta { opacity: 0.5; }
+
+  /* Scroll-linked motion (Chromium/Safari; elsewhere the reveal transitions above still apply). */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* One compositor-only animation on the stage: eases up to full size while drifting a few percent. */
+      .project__stage { animation: stage-scrub linear both; animation-timeline: view(); }
+      .project__ghost { animation: ghost-drift linear both; animation-timeline: view(); }
+    }
+  }
+  @keyframes stage-scrub {
+    0% { scale: 0.94; translate: 0 3%; }
+    45% { scale: 1; }
+    100% { scale: 1; translate: 0 -3%; }
+  }
+  @keyframes ghost-drift { from { translate: 0 -6%; } to { translate: 0 6%; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js .project__stage[data-reveal] { clip-path: none; transition: none; }
+    .js .project__stage[data-reveal] .project__mock { scale: 1; }
+  }
+
+  @media (min-width: 52rem) {
+    .project { grid-template-columns: 1.9fr 1fr; gap: 4rem; }
+    .project--flip { grid-template-columns: 1fr 1.9fr; }
+    .project--flip .project__stage { order: 2; }
+    /* Oversized outlined numeral behind the text; drifts against the mockup for depth. */
+    .project__ghost {
+      display: block; position: absolute; z-index: -1; top: -0.55em; left: -0.06em; pointer-events: none; user-select: none;
+      font-size: clamp(7rem, 15vw, 14rem); font-weight: 800; line-height: 1; letter-spacing: -0.06em; font-variant-numeric: tabular-nums;
+      color: transparent; -webkit-text-stroke: 1px rgba(0, 0, 0, 0.12); transition: -webkit-text-stroke-color 500ms var(--ease-out);
+    }
+    .project:hover .project__ghost { -webkit-text-stroke-color: var(--color-accent); }
+  }
+</style>

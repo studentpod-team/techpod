@@ -1,0 +1,138 @@
+---
+// Hero: type-led, with a quiet ambient background (glow + dot grid) so the space feels alive, not blank.
+// Static HTML + CSS; scripts/motion.ts only adds the pointer-follow highlight on hover-capable devices.
+import Button from '../../components/Button.astro';
+import { site } from '../../config/site';
+
+const { eyebrow, lead, primary, secondary } = site.copy.hero;
+---
+
+<section class="hero" aria-labelledby="hero-title" data-hero>
+  <div class="hero__bg" aria-hidden="true">
+    <span class="hero__glow hero__glow--a"></span>
+    <span class="hero__glow hero__glow--b"></span>
+    <span class="hero__dots"></span>
+    <span class="hero__dots hero__dots--lit"></span>
+  </div>
+
+  <div class="hero__inner">
+    <p class="hero__eyebrow">{eyebrow}</p>
+    <h1 id="hero-title" class="hero__title"><span class="hero__line"><span class="hero__line-in">{site.name}</span></span></h1>
+    <p class="hero__lead">{lead}</p>
+    <div class="hero__actions">
+      <Button href="#projects">{primary}</Button>
+      <Button href="#contact" variant="ghost">{secondary}</Button>
+    </div>
+  </div>
+
+  <a class="hero__scroll" href="#services" aria-label="Scroll to services"><span>Scroll</span><i aria-hidden="true"></i></a>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    min-height: calc(100svh - var(--nav-height));
+    padding: var(--space-12) var(--gutter);
+    text-align: center;
+    --mx: 50%; --my: 45%;
+  }
+
+  /* ---- Ambient background: glow + masked dot grid, all behind the type ---- */
+  .hero__bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  /* The "glow" is made of dots: a larger teal dot grid, masked by a radial fade so it reads as a soft halftone glow. */
+  .hero__glow {
+    position: absolute; will-change: transform;
+    background-image: radial-gradient(circle, var(--color-accent) 1.6px, transparent 2.1px);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
+            mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
+    opacity: 0.55;
+  }
+  .hero__glow--a { width: 46rem; max-width: 90vw; aspect-ratio: 1; top: -22%; right: -12%; }
+  .hero__glow--b { width: 38rem; max-width: 80vw; aspect-ratio: 1; bottom: -26%; left: -12%; }
+
+  /* Dots fade out around the centre (keeps the title clean) and at the edges. */
+  .hero__dots {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle, color-mix(in srgb, var(--color-accent) 40%, transparent) 1px, transparent 1.4px);
+    background-size: 28px 28px;
+    opacity: 0.45;
+    -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 22%, #000 78%, transparent 100%);
+            mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 22%, #000 78%, transparent 100%);
+  }
+  /* Brighter dots revealed only near the pointer (position set by scripts/motion.ts). */
+  .hero__dots--lit {
+    opacity: 0;
+    background-image: radial-gradient(circle, var(--color-accent) 1.1px, transparent 1.6px);
+    -webkit-mask-image: radial-gradient(circle 11rem at var(--mx) var(--my), #000, transparent 100%);
+            mask-image: radial-gradient(circle 11rem at var(--mx) var(--my), #000, transparent 100%);
+    transition: opacity 600ms var(--ease-out);
+  }
+  .hero.is-pointer .hero__dots--lit { opacity: 0.7; }
+
+  .hero__inner { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: var(--max-width); }
+
+  .hero__eyebrow {
+    display: flex; align-items: center; gap: var(--space-4);
+    margin: 0 0 var(--space-8);
+    font-size: var(--text-eyebrow); font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase;
+    color: var(--color-accent-strong);
+  }
+  .hero__eyebrow::before, .hero__eyebrow::after { content: ''; width: 2rem; height: 1px; background: var(--color-accent); }
+  .hero__eyebrow::before { transform-origin: right; }
+  .hero__eyebrow::after { transform-origin: left; }
+
+  .hero__title {
+    margin: 0;
+    font-size: clamp(4.25rem, 13vw, 12rem);
+    font-weight: 500; line-height: 0.95; letter-spacing: -0.07em;
+    padding-right: 0.07em; /* optical balance: negative tracking leaves extra space after the last glyph */
+  }
+  /* Masked line: the word slides up from behind its own baseline. */
+  .hero__line { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+  .hero__line-in { display: inline-block; }
+
+  .hero__lead { max-width: 32ch; margin: var(--space-8) 0 0; font-size: var(--text-lead); font-weight: 400; line-height: 1.6; color: var(--color-text-soft); text-wrap: balance; }
+  .hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); margin-top: var(--space-12); }
+
+  /* ---- Frame details: anchor the bottom corners (scroll cue, hidden on small screens) ---- */
+  .hero__scroll { display: none; }
+
+  @media (min-width: 40rem) {
+    .hero__scroll {
+      position: absolute; right: var(--gutter); bottom: var(--space-8);
+      display: inline-flex; align-items: center; gap: 0.75rem; text-decoration: none;
+      font-size: var(--text-eyebrow); letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-text-muted);
+      transition: color 200ms;
+    }
+    .hero__scroll:hover { color: var(--color-text); }
+    .hero__scroll i { position: relative; width: 1px; height: 2.5rem; background: var(--color-border); overflow: hidden; }
+    .hero__scroll i::after { content: ''; position: absolute; inset: 0; background: var(--color-accent); transform: translateY(-100%); }
+  }
+
+  /* ---- Motion (all off under reduced motion) ---- */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__glow--a { animation: drift-a 22s ease-in-out infinite alternate; }
+    .hero__glow--b { animation: drift-b 28s ease-in-out infinite alternate; }
+
+    .hero__eyebrow { animation: rise 1.1s var(--ease-out) both; }
+    .hero__eyebrow::before, .hero__eyebrow::after { animation: draw 1.2s var(--ease-out) 150ms both; }
+    .hero__line-in { animation: slide-up 1.2s var(--ease-out) 150ms both; }
+    .hero__lead { animation: rise 1.1s var(--ease-out) 400ms both; }
+    .hero__actions { animation: rise 1.1s var(--ease-out) 550ms both; }
+    .hero__scroll { animation: rise 1.1s var(--ease-out) 800ms both; }
+
+    .hero__scroll i::after { animation: scroll-line 2.4s var(--ease-out) 1.4s infinite; }
+  }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(1.25rem); } }
+  @keyframes slide-up { from { transform: translateY(110%); } }
+  @keyframes draw { from { transform: scaleX(0); } }
+  @keyframes drift-a { to { transform: translate3d(-6%, 8%, 0) scale(1.08); } }
+  @keyframes drift-b { to { transform: translate3d(8%, -6%, 0) scale(1.1); } }
+  @keyframes scroll-line { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(100%); } }
+</style>

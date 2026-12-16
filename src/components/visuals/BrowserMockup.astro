@@ -1,0 +1,76 @@
+---
+interface Props { variant?: 'site' | 'dashboard' }
+const { variant = 'site' } = Astro.props;
+const hasShot = Astro.slots.has('default');
+const bars = [38, 62, 48, 80, 58, 92, 70];
+---
+<div class:list={['bm', { 'bm--shot': hasShot }]} aria-hidden="true">
+  <div class="bm__bar"><i></i><i></i><i></i><span></span></div>
+  {hasShot ? (
+    <div class="bm__body bm__shot"><slot /></div>
+  ) : variant === 'site' ? (
+    <div class="bm__body site">
+      <b class="h"></b><b class="h h--s"></b>
+      <p></p><p class="p--s"></p>
+      <div class="row"><i></i><i></i><i></i></div>
+    </div>
+  ) : (
+    <div class="bm__body dash">
+      <div class="side"><i></i><i></i><i></i><i></i></div>
+      <div class="main">
+        <div class="kpis"><i></i><i></i><i></i></div>
+        <div class="bars">{bars.map((h) => <i style={`height:${h}%`}></i>)}</div>
+      </div>
+    </div>
+  )}
+</div>
+
+<style>
+  .bm { width: 100%; aspect-ratio: 16 / 10; display: flex; flex-direction: column; overflow: hidden;
+    background: #fff; border: 1px solid var(--color-border); border-radius: 14px; box-shadow: var(--shadow-lg); }
+  .bm__bar { display: flex; align-items: center; gap: 5px; padding: 0 12px; height: 9%; min-height: 18px; background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+  .bm__bar i { width: 7px; height: 7px; border-radius: 50%; background: #d2d2d7; }
+  .bm__bar span { margin-left: 10px; flex: 0 1 38%; height: 55%; border-radius: 99px; background: #e8e8ed; }
+  .bm__body { flex: 1; padding: 7%; }
+  /* With a real screenshot the frame follows the image's own ratio, so nothing is cropped. */
+  .bm--shot { aspect-ratio: auto; }
+  .bm__shot { padding: 0; min-height: 0; }
+  .bm__shot :global(img) { display: block; width: 100%; height: auto; }
+  .site { display: grid; align-content: start; gap: 6%; }
+  .h { display: block; height: 11%; min-height: 10px; width: 78%; background: #0a0a0a; border-radius: 4px; }
+  .h--s { width: 52%; }
+  .site p { margin: 0; height: 6px; width: 64%; background: #d2d2d7; border-radius: 4px; }
+  .site .p--s { width: 44%; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4%; margin-top: 4%; }
+  .row i { aspect-ratio: 4/3; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; }
+  .dash { display: grid; grid-template-columns: 18% 1fr; gap: 5%; padding: 4%; }
+  .side { display: grid; align-content: start; gap: 10px; }
+  .side i { height: 8px; border-radius: 4px; background: #d2d2d7; }
+  .side i:first-child { background: var(--color-accent); }
+  .main { display: grid; grid-template-rows: auto 1fr; gap: 8%; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5%; }
+  .kpis i { height: 22px; border-radius: 6px; background: var(--color-surface); border: 1px solid var(--color-border); }
+  .bars { display: flex; align-items: flex-end; gap: 5%; border-bottom: 1px solid var(--color-border); }
+  .bars i { flex: 1; background: #0a0a0a; border-radius: 3px 3px 0 0; transform-origin: bottom; }
+  .bars i:nth-child(odd) { background: var(--color-accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .bars i { animation: grow 1.4s var(--ease-out) both; }
+    .bars i:nth-child(2) { animation-delay: 80ms } .bars i:nth-child(3) { animation-delay: 160ms }
+    .bars i:nth-child(4) { animation-delay: 240ms } .bars i:nth-child(5) { animation-delay: 320ms }
+    .bars i:nth-child(6) { animation-delay: 400ms } .bars i:nth-child(7) { animation-delay: 480ms }
+  }
+  /* Services story: the placeholder site builds in each time its slide becomes active. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.story__visual.is-active) .site .h { animation: wipe 900ms var(--ease-out) 150ms both; }
+    :global(.story__visual.is-active) .site .h--s { animation-delay: 300ms; }
+    :global(.story__visual.is-active) .site p { animation: rise-in 700ms var(--ease-out) 450ms both; }
+    :global(.story__visual.is-active) .site .p--s { animation-delay: 560ms; }
+    :global(.story__visual.is-active) .row i { animation: rise-in 800ms var(--ease-out) both; }
+    :global(.story__visual.is-active) .row i:nth-child(1) { animation-delay: 650ms; }
+    :global(.story__visual.is-active) .row i:nth-child(2) { animation-delay: 760ms; }
+    :global(.story__visual.is-active) .row i:nth-child(3) { animation-delay: 870ms; }
+  }
+  @keyframes wipe { from { clip-path: inset(0 100% 0 0); } }
+  @keyframes rise-in { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes grow { from { transform: scaleY(0); } }
+</style>

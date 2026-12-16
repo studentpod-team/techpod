@@ -1,0 +1,35 @@
+---
+interface Props {
+  href: string;
+  variant?: 'primary' | 'ghost' | 'inverse';
+  size?: 'md' | 'sm';
+  /** Pricing plan name; scripts/motion.ts preselects it in the contact form. */
+  plan?: string;
+}
+const { href, variant = 'primary', size = 'md', plan } = Astro.props;
+---
+<a class:list={['btn', `btn--${variant}`, { 'btn--sm': size === 'sm' }]} href={href} data-plan={plan}><slot /></a>
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0 var(--space-6);
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    text-decoration: none;
+    transition: background-color 200ms, border-color 200ms, transform 200ms var(--ease-out);
+  }
+  .btn--sm { min-height: 2.5rem; padding: 0 var(--space-4); font-size: 0.875rem; }
+  .btn:active { transform: scale(0.98); }
+  .btn--primary { background: var(--color-text); color: var(--color-on-accent); }
+  .btn--primary:hover { background: var(--color-accent-strong); }
+  .btn--inverse { background: var(--color-bg); color: var(--color-text); }
+  .btn--inverse:hover { background: var(--color-accent-tint); }
+  .btn--ghost { border-color: var(--color-border); color: var(--color-text); }
+  .btn--ghost:hover { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 6%, var(--color-bg)); }
+</style>

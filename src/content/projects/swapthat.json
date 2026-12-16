@@ -1,0 +1,9 @@
+{
+  "title": "SwapThat",
+  "category": "Mobile App \u00b7 Android",
+  "description": "A free swap app that matches people nearby who want to trade items of similar value. Chat in-app and swap in person, no cash needed.",
+  "image": "../../assets/projects/swapthat.webp",
+  "device": "phone",
+  "url": "https://swapthatapp.com/",
+  "order": 3
+}

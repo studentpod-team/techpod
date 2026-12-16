@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../features/nav/Nav.astro';
+import Hero from '../features/hero/Hero.astro';
+import Services from '../features/services/Services.astro';
+import Projects from '../features/projects/Projects.astro';
+import Pricing from '../features/pricing/Pricing.astro';
+import About from '../features/about/About.astro';
+import Contact from '../features/contact/Contact.astro';
+import Footer from '../features/footer/Footer.astro';
+import { site } from '../config/site';
+---
+
+<BaseLayout title={site.title} description={site.description}>
+  <Nav />
+  <main id="main">
+    <Hero />
+    <Services />
+    <Projects />
+    <div class="pin" data-pin><Pricing /></div>
+    <About />
+    <Contact />
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  /* Pricing stays pinned; About (z-index 1) slides over it. --pin-top is set in scripts/motion.ts
+     so a pricing block taller than the viewport is scrolled through fully before it pins. */
+  .pin { position: sticky; top: var(--pin-top, 0px); z-index: 0; background: var(--color-bg); transform-origin: 50% 100%; }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      main { timeline-scope: --about; }
+      .pin > :global(section) { animation: pin-recede linear both; animation-timeline: --about; animation-range: entry 0% entry 100%; }
+      @keyframes pin-recede { to { transform: scale(0.95); opacity: 0.45; } }
+    }
+  }
+</style>
