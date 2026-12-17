@@ -1,0 +1,152 @@
+---
+import { getCollection } from 'astro:content';
+import Section from '../../components/Section.astro';
+import { site } from '../../config/site';
+
+const items = site.copy.faq;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+
+// "Ask Pod" suggestions: the FAQ answers plus three built from live site data, so they never drift out of date.
+// (Indexes refer to site.copy.faq: 0 what we do, 1 AI, 2 cloud, 3 process, 4 cost, 5 existing systems, 6 support, 7 start.)
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order).map((p) => p.data.title);
+const listed = projects.length > 1 ? `${projects.slice(0, -1).join(', ')} and ${projects[projects.length - 1]}` : projects[0];
+const asks: { q: string; a: string; ctaLabel?: string; ctaHref?: string }[] = [
+  { q: items[0].q, a: items[0].a },
+  { q: items[1].q, a: items[1].a },
+  { q: 'Which technologies do you use?', a: `We work with ${site.copy.tech.rows.flat().join(', ')}.` },
+  { q: 'What have you built?', a: `We have designed and built ${listed}.`, ctaLabel: 'See our work', ctaHref: '#projects' },
+  { q: items[4].q, a: items[4].a, ctaLabel: 'Talk to us', ctaHref: '#contact' },
+  { q: items[5].q, a: items[5].a },
+  { q: items[2].q, a: items[2].a },
+  { q: items[3].q, a: items[3].a },
+  { q: items[6].q, a: items[6].a },
+  { q: items[7].q, a: items[7].a, ctaLabel: 'Start a project', ctaHref: '#contact' },
+  { q: 'How can I contact you?', a: `Use the form below, email ${site.contact.email}, or message us on WhatsApp.`, ctaLabel: 'Go to contact', ctaHref: '#contact' },
+];
+---
+<div class="faq-wrap">
+<Section id="faq" eyebrow="FAQ" title="Questions, answered.">
+  <div class="faq">
+    {items.map((f) => (
+      <details name="faq" class="q">
+        <summary><span>{f.q}</span><i aria-hidden="true"></i></summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+
+  <!-- Ask Pod: the page-wide bot (components/Bot.astro) glides into the big slot here. Click it (or the button) and it
+       slides to the left half while the chat opens on the right. Hidden without JavaScript. -->
+  <div class="ask" data-ask>
+    <div class="ask__stage">
+      <h3 class="ask__title">Still curious?</h3>
+      <div class="ask__slot" data-bot-slot aria-hidden="true"></div>
+      <button type="button" class="ask__open" data-ask-open aria-expanded="false" aria-controls="ask-panel">Ask Pod a question</button>
+    </div>
+    <div class="ask__panel" id="ask-panel" role="region" aria-label="Ask Pod" tabindex="-1" data-ask-panel>
+      <div class="ask__card">
+        <header class="ask__head">
+          <span class="ask__dot" aria-hidden="true"></span><strong>Ask Pod</strong>
+          <button type="button" class="ask__close" data-ask-close aria-label="Close chat">×</button>
+        </header>
+        <div class="ask__log" role="log" aria-live="polite" aria-relevant="additions" data-ask-log></div>
+        <div class="ask__chips" aria-label="Suggested questions">
+          {asks.map((a) => <button type="button" class="ask__chip" data-ask-q data-a={a.a} data-cta-label={a.ctaLabel} data-cta-href={a.ctaHref}>{a.q}</button>)}
+          <p class="ask__done" data-ask-more hidden>You have asked everything I have. Still curious? <a href="#contact">Talk to us</a>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</Section>
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</div>
+
+<style>
+  /* Opaque layer above the pinned pricing section (same as Contact). */
+  .faq-wrap { position: relative; z-index: 1; background: var(--color-bg); }
+
+  .q { border-top: 1px solid var(--color-border); }
+  .q:last-child { border-bottom: 1px solid var(--color-border); }
+  .q summary {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); cursor: pointer; list-style: none;
+    padding-block: var(--space-6); font-size: clamp(1.125rem, 1.2vw + 0.9rem, 1.625rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.2;
+    transition: color 200ms;
+  }
+  .q summary::-webkit-details-marker { display: none; }
+  .q summary:hover { color: var(--color-accent-strong); }
+  /* Plus that turns into a minus. */
+  .q summary i { position: relative; flex: none; width: 1.25rem; height: 1.25rem; }
+  .q summary i::before, .q summary i::after { content: ''; position: absolute; left: 0; top: 50%; width: 100%; height: 2px; background: currentColor; transition: transform 350ms var(--ease-out); }
+  .q summary i::after { transform: rotate(90deg); }
+  .q[open] summary { color: var(--color-accent-strong); }
+  .q[open] summary i::after { transform: rotate(0); }
+  .q p { margin: 0; padding: 0 var(--space-12) var(--space-8) 0; max-width: 60ch; color: var(--color-text-soft); }
+  @media (prefers-reduced-motion: no-preference) {
+    .q[open] p { animation: ans 450ms var(--ease-out) both; }
+  }
+  @keyframes ans { from { opacity: 0; transform: translateY(-6px); } }
+
+  /* ---- Ask Pod ---- */
+  .ask { display: none; }
+  :global(.js) .ask { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0fr); align-items: center; margin-top: calc(var(--space-12) * 1.5); min-height: 30rem; transition: grid-template-columns 900ms var(--ease-out); }
+  :global(.js) .ask.is-open { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ask__stage { display: grid; justify-items: center; gap: var(--space-4); text-align: center; }
+  .ask__title { margin: 0 0 4.5rem; font-size: var(--text-h2); line-height: 1.05; letter-spacing: -0.035em; font-weight: 700; }
+  /* The page-wide bot glides into this slot; the soft ellipse is its "ground". */
+  .ask__slot { position: relative; width: 15rem; aspect-ratio: 1; }
+  .ask__slot::after { content: ''; position: absolute; left: 14%; right: 14%; bottom: -0.5rem; height: 0.8rem; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.16), transparent); opacity: 0; transition: opacity 500ms var(--ease-out); }
+  :global(:root[data-bot-docked]) .ask__slot::after { opacity: 1; }
+  .ask__open {
+    margin-top: var(--space-4); min-height: 2.75rem; padding: 0 var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-pill);
+    background: none; font: inherit; font-size: 0.9375rem; font-weight: 600; color: var(--color-text); cursor: pointer;
+    transition: border-color 200ms, background-color 200ms, opacity 400ms;
+  }
+  .ask__open:hover { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 6%, var(--color-bg)); }
+  .ask.is-open .ask__open { opacity: 0; pointer-events: none; }
+
+  .ask__panel { min-width: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity 500ms var(--ease-out), visibility 0s linear 900ms; outline: none; }
+  .ask.is-open .ask__panel { opacity: 1; visibility: visible; transition: opacity 600ms var(--ease-out) 350ms, visibility 0s; }
+  .ask__card { display: flex; flex-direction: column; width: min(28rem, 100%); min-width: 22rem; max-height: 32rem; margin-left: auto; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-bg); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.28); overflow: hidden; }
+  .ask__head { display: flex; align-items: center; gap: 0.6rem; padding: 0.9rem 1.1rem; border-bottom: 1px solid var(--color-border); font-size: 0.9375rem; }
+  .ask__dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--color-accent); }
+  .ask__close { margin-left: auto; width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: none; font-size: 1.5rem; line-height: 1; color: var(--color-text-muted); cursor: pointer; transition: background-color 200ms, color 200ms; }
+  .ask__close:hover { background: var(--color-surface); color: var(--color-text); }
+  .ask__log { flex: 1; display: grid; align-content: start; gap: 0.7rem; min-height: 11rem; padding: 1rem 1.1rem; overflow-y: auto; scroll-behavior: smooth; }
+  .ask__log :global(.msg) { max-width: 90%; padding: 0.6rem 0.9rem; border-radius: 1rem; font-size: 0.9375rem; line-height: 1.45; }
+  .ask__log :global(.msg p) { margin: 0; }
+  .ask__log :global(.msg--pod) { justify-self: start; background: var(--color-surface); border-bottom-left-radius: 0.3rem; }
+  .ask__log :global(.msg--you) { justify-self: end; background: var(--color-text); color: #fff; border-bottom-right-radius: 0.3rem; }
+  .ask__log :global(.ask__link) { display: inline-block; margin-top: 0.5rem; font-size: 0.8125rem; font-weight: 600; color: var(--color-accent-strong); text-decoration: none; border-bottom: 1px solid currentColor; }
+  .ask__log :global(.dots) { display: inline-flex; gap: 0.25rem; padding-block: 0.3rem; }
+  .ask__log :global(.dots i) { width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--color-text-muted); animation: dot 1s ease-in-out infinite; }
+  .ask__log :global(.dots i:nth-child(2)) { animation-delay: 0.15s; }
+  .ask__log :global(.dots i:nth-child(3)) { animation-delay: 0.3s; }
+  .ask__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.9rem 1.1rem 1.1rem; border-top: 1px solid var(--color-border); }
+  .ask__chip { font: inherit; font-size: 0.8125rem; font-weight: 500; padding: 0.45rem 0.85rem; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: none; color: var(--color-text); cursor: pointer; text-align: left; transition: border-color 200ms, color 200ms, background-color 200ms; }
+  .ask__chip:hover { border-color: var(--color-accent); color: var(--color-accent-strong); background: color-mix(in srgb, var(--color-accent) 6%, var(--color-bg)); }
+  .ask__chip[hidden] { display: none; }
+  .ask__done { margin: 0; font-size: 0.875rem; color: var(--color-text-muted); }
+  .ask__done a { color: var(--color-accent-strong); }
+  @media (prefers-reduced-motion: no-preference) {
+    .ask__log :global(.msg) { animation: msg-in 350ms var(--ease-out) both; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ask, .ask__panel { transition: none; }
+  }
+  @keyframes dot { 50% { transform: translateY(-4px); opacity: 0.5; } }
+  @keyframes msg-in { from { opacity: 0; transform: translateY(8px); } }
+
+  /* Narrow screens: Pod stays on top and the chat opens beneath it (no half-page split). */
+  @media (max-width: 51.99rem) {
+    :global(.js) .ask, :global(.js) .ask.is-open { grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-8); min-height: 0; }
+    .ask__slot { width: 10rem; }
+    .ask__title { margin-bottom: 3.5rem; }
+    .ask__panel { display: none; }
+    .ask.is-open .ask__panel { display: block; }
+    .ask__card { margin-inline: auto; min-width: 0; }
+  }
+</style>

@@ -5,5 +5,10 @@
   "image": "../../assets/projects/recipe-rendezvous.webp",
   "device": "desktop",
   "url": "https://thereciperendezvous.com/",
-  "order": 4
+  "order": 4,
+  "tags": [
+    "Web platform",
+    "Recipe sharing",
+    "Community"
+  ]
 }

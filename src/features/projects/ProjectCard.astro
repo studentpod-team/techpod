@@ -11,14 +11,16 @@ interface Props {
   image: ImageMetadata;
   device: 'desktop' | 'phone';
   url: string;
+  tags?: string[];
+  ai?: boolean;
   index: number;
 }
-const { title, category, description, image, device, url, index } = Astro.props;
+const { title, category, description, image, device, url, tags = [], ai = false, index } = Astro.props;
 const flip = index % 2 === 1;
 const alt = `${title} ${device === 'phone' ? 'app' : 'website'} screenshot`;
 const sizes = device === 'phone' ? '300px' : '(min-width: 52rem) 62vw, 95vw';
 ---
-<article class:list={['project', { 'project--flip': flip, 'project--phone': device === 'phone' }]}>
+<article class:list={['project', { 'project--flip': flip, 'project--phone': device === 'phone' }]} data-title={title}>
   <div class="project__stage" data-reveal data-replay>
     <div class="project__mock" style={device === 'phone' ? '--w:auto' : '--w:88%'}>
       {device === 'phone'
@@ -29,13 +31,15 @@ const sizes = device === 'phone' ? '300px' : '(min-width: 52rem) 62vw, 95vw';
   <div class="project__meta" data-reveal data-replay>
     <span class="project__ghost" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
     <span class="project__rule rv" aria-hidden="true" style="--i:0"></span>
-    <p class="project__cat rv" style="--i:1"><span class="visually-hidden">Project {index + 1}: </span>{category}</p>
+    <p class="project__cat rv" style="--i:1"><span class="visually-hidden">Project {index + 1}: </span>{category}{ai && <span class="project__ai">AI-powered</span>}</p>
     <h3 class="project__title">
       <a class="project__link" href={url} target="_blank" rel="noopener noreferrer">
         <span class="project__line"><span class="project__line-in">{title}<span class="visually-hidden"> (opens in a new tab)</span> <span aria-hidden="true" class="project__arrow">↗</span></span></span>
       </a>
     </h3>
     <p class="project__desc rv" style="--i:3">{description}</p>
+    {tags.length > 0 && <ul class="project__tags rv" style="--i:4" aria-label="What we built">{tags.map((t) => <li>{t}</li>)}</ul>}
+    <p class="project__visit rv" style="--i:5" aria-hidden="true">Visit live site <span>↗</span></p>
   </div>
 </article>
 
@@ -86,6 +90,13 @@ const sizes = device === 'phone' ? '300px' : '(min-width: 52rem) 62vw, 95vw';
   .project__arrow { color: var(--color-accent); display: inline-block; opacity: 0; transform: translate(-4px, 4px); transition: 300ms var(--ease-out); }
   .project:hover .project__arrow, .project__link:focus-visible .project__arrow { opacity: 1; transform: none; }
   .project__desc { margin: var(--space-4) 0 0; color: var(--color-text-muted); max-width: 40ch; }
+  .project__ai { margin-left: 0.75rem; padding: 0.15rem 0.55rem; border: 1px solid var(--color-accent); border-radius: var(--radius-pill); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; color: var(--color-accent-strong); vertical-align: 0.05em; }
+  /* What we built: plain text separated by hairlines, not cards or chips. */
+  .project__tags { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem 0; margin: var(--space-6) 0 0; padding: 0; font-size: 0.875rem; color: var(--color-text-soft); }
+  .project__tags li + li::before { content: ''; display: inline-block; width: 1px; height: 0.9em; margin: 0 0.75rem; background: var(--color-border); vertical-align: -0.1em; }
+  .project__visit { margin: var(--space-6) 0 0; font-size: 0.875rem; font-weight: 600; color: var(--color-text); }
+  .project__visit span { display: inline-block; transition: transform 300ms var(--ease-out); }
+  .project:hover .project__visit span { transform: translate(3px, -3px); color: var(--color-accent-strong); }
   .project__ghost { display: none; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

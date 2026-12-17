@@ -5,6 +5,7 @@ const nodes = [[70, 70], [330, 60], [60, 230], [340, 240], [200, 40], [200, 262]
   <svg viewBox="0 0 400 300" fill="none">
     {nodes.map(([x, y], i) => <line class="ln" x1="200" y1="150" x2={x} y2={y} style={`--i:${i}`} />)}
     {nodes.map(([x, y], i) => <circle cx={x} cy={y} r="13" class="n" style={`--i:${i}`} />)}
+    {nodes.map(([x, y], i) => <circle r="3.5" class="pk" style={`--i:${i}; offset-path: path('M${x} ${y} L200 150')`} />)}
     <circle cx="200" cy="150" r="46" class="halo" />
     <circle cx="200" cy="150" r="30" class="core" />
   </svg>
@@ -17,6 +18,7 @@ const nodes = [[70, 70], [330, 60], [60, 230], [340, 240], [200, 40], [200, 262]
   .n { fill: #fff; stroke: #0a0a0a; stroke-width: 2; }
   .halo { stroke: var(--color-accent); stroke-opacity: .15; }
   .core { fill: var(--color-accent); }
+  .pk { fill: var(--color-accent); opacity: 0; }
   /* Services story: lines and nodes build outward from the core when the slide becomes active; loops only run while visible. */
   @media (prefers-reduced-motion: no-preference) {
     :global(.story__visual.is-active) .core { transform-box: fill-box; transform-origin: center; animation: pop 600ms var(--ease-out) 100ms both; }
@@ -24,6 +26,11 @@ const nodes = [[70, 70], [330, 60], [60, 230], [340, 240], [200, 40], [200, 262]
     :global(.story__visual.is-active) .n { transform-box: fill-box; transform-origin: center; animation: pop 500ms var(--ease-out) calc(450ms + var(--i) * 90ms) both; }
     :global(.story__visual.is-active) .halo { transform-origin: 200px 150px; animation: pulse 3s ease-in-out 1s infinite; }
   }
+  /* Data packets travel from each node into the core (the "agent"), staggered so it reads as a live workflow. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.story__visual.is-active) .pk { animation: packet 2.8s ease-in-out calc(1.2s + var(--i) * 450ms) infinite; }
+  }
+  @keyframes packet { 0% { offset-distance: 0%; opacity: 0; } 15% { opacity: 1; } 70% { offset-distance: 100%; opacity: 1; } 80%, 100% { offset-distance: 100%; opacity: 0; } }
   @keyframes fade { from { opacity: 0; } }
   @keyframes pop { from { opacity: 0; transform: scale(0); } }
   @keyframes flow { to { stroke-dashoffset: -20; } }

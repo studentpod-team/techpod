@@ -1,0 +1,12 @@
+{
+  "name": "Cloud Solutions",
+  "text": "Cloud architecture, deployment and DevOps, so your software stays fast, secure and scalable.",
+  "points": [
+    "Cloud architecture, deployment and migration",
+    "DevOps and CI/CD pipelines",
+    "Scalable infrastructure, optimisation and maintenance"
+  ],
+  "visual": "cloud",
+  "width": "82%",
+  "order": 2
+}

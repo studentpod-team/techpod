@@ -26,6 +26,7 @@ if (story) {
       count.classList.add('tick');
     }
     active = i;
+    document.dispatchEvent(new CustomEvent('services:active', { detail: { index: i } })); // the bot reacts to the service in focus
   };
   const goTo = (i: number) => items[i]?.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
 
@@ -68,6 +69,21 @@ if (pin) {
   new ResizeObserver(setTop).observe(pin);
   window.addEventListener('resize', setTop);
   setTop();
+
+  // A stuck sticky element reports its stuck position, so the native #pricing jump lands on About (which
+  // covers it). Scroll to where the pin sits in normal flow (just below the previous section) instead.
+  const prev = pin.previousElementSibling;
+  document.querySelectorAll<HTMLAnchorElement>('a[href="#pricing"]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      if (!prev) return;
+      e.preventDefault();
+      const navH = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const top = prev.getBoundingClientRect().bottom + window.scrollY - navH;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+      history.pushState(null, '', '#pricing');
+    });
+  });
 }
 
 // 3) Projects: the project nearest the viewport centre is "active" (others' text recedes, see ProjectCard.astro).
@@ -213,6 +229,7 @@ const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
 if (form) {
   const email = form.dataset.email ?? '';
   const wa = form.dataset.whatsapp ?? '';
+  const endpoint = form.dataset.endpoint ?? '';
   const chip = form.querySelector<HTMLElement>('[data-plan-chip]');
   const chipName = form.querySelector<HTMLElement>('[data-plan-name]');
   const status = form.querySelector<HTMLElement>('[data-form-status]');
@@ -232,9 +249,33 @@ if (form) {
     return { name: field('name'), from: field('email'), message: field('message'), services, plan };
   };
 
+  // Preferred path: POST to the configured form backend and confirm in-page (no mail client needed).
+  const sendToEndpoint = async (d: ReturnType<typeof details>) => {
+    submit?.setAttribute('data-state', 'busy');
+    status?.removeAttribute('data-tone');
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ name: d.name, email: d.from, message: d.message, services: d.services.join(', '), plan: d.plan, _subject: `Project enquiry from ${d.name}` }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      submit?.setAttribute('data-state', 'done');
+      if (status) status.textContent = 'Thank you. We have your message and will reply by email soon.';
+      form.reset();
+      setPlan('');
+    } catch {
+      submit?.setAttribute('data-state', 'idle');
+      if (status) { status.setAttribute('data-tone', 'error'); status.innerHTML = `Sorry, that did not send. Please email us at <a href="mailto:${email}">${email}</a> or use WhatsApp.`; }
+    }
+  };
+
   form.addEventListener('submit', (e) => {
-    e.preventDefault(); // JS path: send a tidy, formatted email instead of the raw text/plain form post
+    e.preventDefault();
+    if (field('_gotcha')) return; // honeypot filled: silently drop
     const d = details();
+    if (endpoint) { void sendToEndpoint(d); return; }
+    // No backend configured: send a tidy, formatted email instead of the raw text/plain form post
     const lines = [
       `Name: ${d.name}`,
       `Email: ${d.from}`,

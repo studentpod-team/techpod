@@ -1,0 +1,16 @@
+{
+  "name": "Fixed-scope Project",
+  "price": "From S$1,200",
+  "note": "Fixed price · fixed timeline",
+  "summary": "A clearly defined website, app or automation, delivered to a set scope.",
+  "bestFor": "Best for: launches, MVPs and well-defined builds",
+  "features": [
+    "Scoped up front, milestone by milestone",
+    "Design, build and launch",
+    "Responsive, accessible and SEO-ready",
+    "Handover and documentation"
+  ],
+  "cta": "Start a project",
+  "featured": false,
+  "order": 1
+}

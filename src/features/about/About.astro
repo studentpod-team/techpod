@@ -36,11 +36,12 @@ const { statement, reasons } = site.copy.about;
     border-radius: calc(var(--radius) * 2) calc(var(--radius) * 2) 0 0;
     box-shadow: 0 -40px 80px -20px rgba(0, 0, 0, 0.35);
     --color-border: var(--color-border-inverse);
+    --color-accent: var(--color-accent-on-dark); /* bright teal for the dark surface */
     view-timeline: --about block; /* drives the pricing "recede" effect (see pages/index.astro) */
   }
   .about__glow {
     position: absolute; inset: -20% -10% auto auto; width: 60rem; max-width: 120%; aspect-ratio: 1;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--color-accent) 38%, transparent), transparent);
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--color-accent) 14%, transparent), transparent);
     pointer-events: none; filter: blur(20px);
   }
   .about :global(.container) { position: relative; }

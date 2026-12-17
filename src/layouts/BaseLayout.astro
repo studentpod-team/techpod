@@ -37,9 +37,21 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
     <script is:inline>document.documentElement.classList.add('js');</script>
     <script type="application/ld+json" set:html={JSON.stringify({
       '@context': 'https://schema.org',
-      '@type': 'Organization',
-      name: site.name,
-      description,
+      '@graph': [
+        {
+          '@type': 'Organization',
+          '@id': canonical ? `${canonical.origin}/#organization` : undefined,
+          name: site.name,
+          description,
+          url: canonical?.href,
+          logo: canonical ? new URL('/favicon.svg', canonical).href : undefined,
+          email: site.contact.email,
+          telephone: site.contact.phone,
+          contactPoint: { '@type': 'ContactPoint', contactType: 'sales', email: site.contact.email, telephone: site.contact.phone },
+          knowsAbout: ['Custom software development', 'AI solutions and agents', 'Business process automation', 'Cloud architecture and DevOps', 'UI/UX design'],
+        },
+        { '@type': 'WebSite', name: site.name, url: canonical?.href, inLanguage: site.lang },
+      ],
     })} />
     <meta name="generator" content={Astro.generator} />
   </head>
@@ -49,6 +61,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
     <script>
       import '../scripts/reveal';
       import '../scripts/motion';
+      import '../scripts/bot';
     </script>
   </body>
 </html>

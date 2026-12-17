@@ -1,0 +1,17 @@
+{
+  "name": "Dedicated Team",
+  "price": "Custom quote",
+  "note": "Monthly · scales with your needs",
+  "summary": "A TechPod team working alongside yours on software, AI and cloud.",
+  "bestFor": "Best for: products, AI roadmaps and larger systems",
+  "badge": "Best for AI & cloud work",
+  "features": [
+    "Engineers, designers and DevOps as needed",
+    "AI, automation and integration roadmap",
+    "Flexible capacity, month to month",
+    "Regular reviews and clear reporting"
+  ],
+  "cta": "Discuss a team",
+  "featured": true,
+  "order": 2
+}

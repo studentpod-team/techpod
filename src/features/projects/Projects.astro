@@ -6,6 +6,7 @@ import ProjectCard from './ProjectCard.astro';
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 ---
 <Section id="projects" eyebrow="Featured projects" title="Selected work.">
+  <p class="lead">Every project below was designed and built by TechPod, from first sketch to live product.</p>
   <div class="grid" data-projects>
     <div class="rail" aria-hidden="true"><div class="rail__bar"><span class="rail__fill"></span></div></div>
     {projects.map((p, i) => <ProjectCard {...p.data} index={i} />)}
@@ -15,6 +16,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 </Section>
 
 <style>
+  .lead { margin: calc(var(--space-6) * -1) 0 var(--space-8); max-width: 44ch; font-size: var(--text-lead); color: var(--color-text-muted); }
   .grid { position: relative; display: grid; gap: 0; view-timeline: --work block; }
 
   /* Progress rail: a hairline that fills as you move through the work (scroll-driven; Chromium/Safari, wide screens). */

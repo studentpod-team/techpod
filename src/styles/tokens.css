@@ -7,8 +7,13 @@
   --color-text-muted: #6e6e73;
   --color-text-soft: #4a4a4f; /* lead paragraphs */
   --color-text-muted-inverse: #a1a1a6; /* muted text on dark surfaces */
-  --color-accent: #0d9488; /* teal-600: lines, dots, icons, large accents */
-  --color-accent-strong: #0f766e; /* teal-700: small text & filled hovers (WCAG AA on white) */
+  /* Brand teal: used sparingly (target <=10% of any screen; the rest is black/white/grey).
+     Allowed: (1) eyebrow labels + small markers, (2) "you are here" / active state, (3) hover + focus feedback,
+     (4) success/confirmation. Never: large fills, decorative glows, long text.
+     Contrast: accent 3.97:1 on white (lines, dots, large type, icons only) | strong 6.09:1 on white (any text) | on-dark 10.6:1 on #0a0a0a. */
+  --color-accent: #0b8f87; /* refined teal: non-text + large type on light surfaces */
+  --color-accent-strong: #0b6e69; /* deep teal: small text & filled hovers (WCAG AA) */
+  --color-accent-on-dark: #2dd4bf; /* bright teal for dark surfaces (About) */
 
   /* Typography */
   --font-sans: 'Inter Variable', 'Inter', 'Noto Sans Sinhala', 'Iskoola Pota', 'Nirmala UI', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
@@ -31,7 +36,7 @@
   --color-border: rgba(0, 0, 0, 0.1);
   --color-on-accent: #ffffff;
   --color-border-inverse: rgba(255, 255, 255, 0.18);
-  --color-accent-tint: #ccfbf1; /* teal-100: hover on inverse buttons */
+  --color-accent-tint: #e6f6f4; /* soft teal wash: badges, hover on inverse buttons */
 
   /* Shape & layout */
   --radius: 16px;

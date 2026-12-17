@@ -1,7 +1,11 @@
 {
   "name": "Web Development",
   "text": "Fast, accessible websites and web apps built to convert.",
+  "points": [
+    "Websites and web applications",
+    "Performance, accessibility and SEO built in"
+  ],
   "visual": "browser",
   "width": "82%",
-  "order": 1
+  "order": 4
 }

@@ -4,7 +4,7 @@
 import Button from '../../components/Button.astro';
 import { site } from '../../config/site';
 
-const { eyebrow, lead, primary, secondary } = site.copy.hero;
+const { eyebrow, headline, lead, primary, secondary } = site.copy.hero;
 ---
 
 <section class="hero" aria-labelledby="hero-title" data-hero>
@@ -17,7 +17,7 @@ const { eyebrow, lead, primary, secondary } = site.copy.hero;
 
   <div class="hero__inner">
     <p class="hero__eyebrow">{eyebrow}</p>
-    <h1 id="hero-title" class="hero__title"><span class="hero__line"><span class="hero__line-in">{site.name}</span></span></h1>
+    <h1 id="hero-title" class="hero__title">{headline.map((w, i) => <span class="hero__line" style={`--l:${i}`}><span class="hero__line-in">{w}</span></span>)}</h1>
     <p class="hero__lead">{lead}</p>
     <div class="hero__actions">
       <Button href="#projects">{primary}</Button>
@@ -46,11 +46,11 @@ const { eyebrow, lead, primary, secondary } = site.copy.hero;
   /* The "glow" is made of dots: a larger teal dot grid, masked by a radial fade so it reads as a soft halftone glow. */
   .hero__glow {
     position: absolute; will-change: transform;
-    background-image: radial-gradient(circle, var(--color-accent) 1.6px, transparent 2.1px);
+    background-image: radial-gradient(circle, var(--color-text) 1.6px, transparent 2.1px);
     background-size: 22px 22px;
     -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
             mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
-    opacity: 0.55;
+    opacity: 0.12; /* neutral halftone: teal is kept for the pointer-lit dots and the headline stops */
   }
   .hero__glow--a { width: 46rem; max-width: 90vw; aspect-ratio: 1; top: -22%; right: -12%; }
   .hero__glow--b { width: 38rem; max-width: 80vw; aspect-ratio: 1; bottom: -26%; left: -12%; }
@@ -58,9 +58,9 @@ const { eyebrow, lead, primary, secondary } = site.copy.hero;
   /* Dots fade out around the centre (keeps the title clean) and at the edges. */
   .hero__dots {
     position: absolute; inset: 0;
-    background-image: radial-gradient(circle, color-mix(in srgb, var(--color-accent) 40%, transparent) 1px, transparent 1.4px);
+    background-image: radial-gradient(circle, color-mix(in srgb, var(--color-text) 35%, transparent) 1px, transparent 1.4px);
     background-size: 28px 28px;
-    opacity: 0.45;
+    opacity: 0.4;
     -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 22%, #000 78%, transparent 100%);
             mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 22%, #000 78%, transparent 100%);
   }
@@ -88,15 +88,15 @@ const { eyebrow, lead, primary, secondary } = site.copy.hero;
 
   .hero__title {
     margin: 0;
-    font-size: clamp(4.25rem, 13vw, 12rem);
-    font-weight: 500; line-height: 0.95; letter-spacing: -0.07em;
-    padding-right: 0.07em; /* optical balance: negative tracking leaves extra space after the last glyph */
+    font-size: clamp(3.25rem, 10vw, 9rem);
+    font-weight: 500; line-height: 0.98; letter-spacing: -0.06em;
+    padding-right: 0.06em; /* optical balance: negative tracking leaves extra space after the last glyph */
   }
   /* Masked line: the word slides up from behind its own baseline. */
   .hero__line { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
   .hero__line-in { display: inline-block; }
 
-  .hero__lead { max-width: 32ch; margin: var(--space-8) 0 0; font-size: var(--text-lead); font-weight: 400; line-height: 1.6; color: var(--color-text-soft); text-wrap: balance; }
+  .hero__lead { max-width: 46ch; margin: var(--space-8) 0 0; font-size: var(--text-lead); font-weight: 400; line-height: 1.6; color: var(--color-text-soft); text-wrap: balance; }
   .hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); margin-top: var(--space-12); }
 
   /* ---- Frame details: anchor the bottom corners (scroll cue, hidden on small screens) ---- */
@@ -121,9 +121,9 @@ const { eyebrow, lead, primary, secondary } = site.copy.hero;
 
     .hero__eyebrow { animation: rise 1.1s var(--ease-out) both; }
     .hero__eyebrow::before, .hero__eyebrow::after { animation: draw 1.2s var(--ease-out) 150ms both; }
-    .hero__line-in { animation: slide-up 1.2s var(--ease-out) 150ms both; }
-    .hero__lead { animation: rise 1.1s var(--ease-out) 400ms both; }
-    .hero__actions { animation: rise 1.1s var(--ease-out) 550ms both; }
+    .hero__line-in { animation: slide-up 1.2s var(--ease-out) calc(150ms + var(--l, 0) * 120ms) both; }
+    .hero__lead { animation: rise 1.1s var(--ease-out) 600ms both; }
+    .hero__actions { animation: rise 1.1s var(--ease-out) 750ms both; }
     .hero__scroll { animation: rise 1.1s var(--ease-out) 800ms both; }
 
     .hero__scroll i::after { animation: scroll-line 2.4s var(--ease-out) 1.4s infinite; }

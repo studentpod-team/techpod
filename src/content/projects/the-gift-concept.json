@@ -5,5 +5,10 @@
   "image": "../../assets/projects/the-gift-concept.webp",
   "device": "desktop",
   "url": "https://www.thegiftconcept.com/",
-  "order": 2
+  "order": 2,
+  "tags": [
+    "E-commerce",
+    "Immersive storefront",
+    "Simple path to shop"
+  ]
 }

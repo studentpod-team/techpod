@@ -1,0 +1,16 @@
+{
+  "name": "Ongoing Support",
+  "price": "Monthly retainer",
+  "note": "Scoped to your systems",
+  "summary": "We keep what we built running well, and keep improving it.",
+  "bestFor": "Best for: live products and cloud environments",
+  "features": [
+    "Maintenance and monitoring",
+    "Cloud cost and performance tuning",
+    "Continuous improvements",
+    "Priority response"
+  ],
+  "cta": "Talk about support",
+  "featured": false,
+  "order": 3
+}

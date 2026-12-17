@@ -6,8 +6,9 @@ import PhoneMockup from '../../components/visuals/PhoneMockup.astro';
 import DesignCanvas from '../../components/visuals/DesignCanvas.astro';
 import NodeGraph from '../../components/visuals/NodeGraph.astro';
 import BlocksStack from '../../components/visuals/BlocksStack.astro';
+import CloudStack from '../../components/visuals/CloudStack.astro';
 
-const visuals = { browser: BrowserMockup, phone: PhoneMockup, canvas: DesignCanvas, graph: NodeGraph, blocks: BlocksStack };
+const visuals = { browser: BrowserMockup, phone: PhoneMockup, canvas: DesignCanvas, graph: NodeGraph, blocks: BlocksStack, cloud: CloudStack };
 const services = (await getCollection('services'))
   .sort((a, b) => a.data.order - b.data.order)
   .map(({ data }) => ({ ...data, Visual: visuals[data.visual] }));
@@ -41,6 +42,7 @@ const services = (await getCollection('services'))
           <span class="svc__num">{String(i + 1).padStart(2, '0')}</span>
           <h3 class="svc__name">{s.name}</h3>
           <p class="svc__text">{s.text}</p>
+          {s.points.length > 0 && <ul class="svc__points">{s.points.map((p) => <li>{p}</li>)}</ul>}
         </li>
       ))}
     </ol>
@@ -98,6 +100,12 @@ const services = (await getCollection('services'))
   .svc__num { grid-row: span 2; color: var(--color-text-muted); font-variant-numeric: tabular-nums; padding-top: 0.5rem; }
   .svc__name { margin: 0; font-size: clamp(1.75rem, 3vw + 0.5rem, 3.25rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.05; }
   .svc__text { margin: 0; color: var(--color-text-muted); max-width: 40ch; }
+  /* Capability bullets: hairline dashes, revealed (not just dimmed) when the service is active. */
+  .svc__points { grid-column: 2; list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: 0.35rem; font-size: 0.9375rem; color: var(--color-text-muted); opacity: 0.55; transition: opacity 400ms, transform 600ms var(--ease-out); }
+  .svc__points li { display: flex; gap: 0.75rem; align-items: baseline; }
+  .svc__points li::before { content: ''; flex: none; width: 0.9rem; height: 1px; background: var(--color-border); transform: translateY(-0.3em); transition: background-color 400ms; }
+  .svc.is-active .svc__points li::before { background: var(--color-accent); }
+  .svc.is-active .svc__points { opacity: 1; color: var(--color-text-soft); transform: translateX(8px); }
 
   @media (min-width: 62rem) {
     .story { grid-template-columns: 1.1fr 1fr; gap: 6rem; align-items: start; }

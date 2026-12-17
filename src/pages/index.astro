@@ -2,10 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../features/nav/Nav.astro';
 import Hero from '../features/hero/Hero.astro';
+import TechTicker from '../features/technology/TechTicker.astro';
 import Services from '../features/services/Services.astro';
 import Projects from '../features/projects/Projects.astro';
 import Pricing from '../features/pricing/Pricing.astro';
 import About from '../features/about/About.astro';
+import Faq from '../features/faq/Faq.astro';
+import Bot from '../components/Bot.astro';
 import Contact from '../features/contact/Contact.astro';
 import Footer from '../features/footer/Footer.astro';
 import { site } from '../config/site';
@@ -15,13 +18,16 @@ import { site } from '../config/site';
   <Nav />
   <main id="main">
     <Hero />
+    <TechTicker />
     <Services />
     <Projects />
     <div class="pin" data-pin><Pricing /></div>
     <About />
     <Contact />
+    <Faq />
   </main>
   <Footer />
+  <Bot />
 </BaseLayout>
 
 <style>

@@ -2,7 +2,7 @@
 import Section from '../../components/Section.astro';
 import { site } from '../../config/site';
 
-const { email, whatsapp, phone } = site.contact;
+const { email, whatsapp, phone, formEndpoint } = site.contact;
 const { lead } = site.copy.contact;
 const services = ['Website', 'Mobile app', 'UI/UX design', 'AI & automation', 'Custom software'];
 ---
@@ -27,7 +27,8 @@ const services = ['Website', 'Mobile app', 'UI/UX design', 'AI & automation', 'C
     </div>
 
     <!-- Without JS this opens the visitor's mail client; with JS (scripts/motion.ts) it builds a clean, formatted email. -->
-    <form class="form" action={`mailto:${email}`} method="post" enctype="text/plain" data-contact-form data-email={email} data-whatsapp={whatsapp}>
+    <form class="form" action={formEndpoint || `mailto:${email}`} method="post" enctype={formEndpoint ? undefined : 'text/plain'} data-contact-form data-email={email} data-whatsapp={whatsapp} data-endpoint={formEndpoint || undefined}>
+      <input class="form__trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <fieldset class="form__chips" data-reveal style="--i:0">
         <legend>What do you need?</legend>
         <div class="chips">
@@ -55,7 +56,7 @@ const services = ['Website', 'Mobile app', 'UI/UX design', 'AI & automation', 'C
       <div class="form__actions" data-reveal style="--i:4">
         <button class="form__submit" type="submit" data-state="idle">
           <span class="s-idle">Send enquiry</span>
-          <span class="s-busy" aria-hidden="true">Opening your email…</span>
+          <span class="s-busy" aria-hidden="true">Sending…</span>
           <span class="s-done" aria-hidden="true">Done ✓</span>
         </button>
         <button class="form__wa" type="button" data-wa>Chat on WhatsApp</button>
@@ -148,6 +149,8 @@ const services = ['Website', 'Mobile app', 'UI/UX design', 'AI & automation', 'C
   .form__submit[data-state='busy'] .s-idle, .form__submit[data-state='done'] .s-idle { display: none; }
   .form__submit[data-state='busy'] .s-busy, .form__submit[data-state='done'] .s-done { display: inline; }
   .form__submit[data-state='done'] { background: var(--color-accent-strong); }
+  .form__trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; } /* honeypot: bots fill it, people never see it */
+  .form__status[data-tone='error'] { color: #b42318; }
   .form__status { min-height: 1.25rem; margin: 0; font-size: 0.875rem; color: var(--color-text-muted); }
   .form__status a { color: var(--color-accent-strong); }
 

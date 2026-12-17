@@ -1,7 +1,11 @@
 {
   "name": "UI/UX Design",
   "text": "Clear, considered interfaces grounded in how people actually work.",
+  "points": [
+    "Product strategy and UX research",
+    "Design systems and digital experiences"
+  ],
   "visual": "canvas",
   "width": "82%",
-  "order": 3
+  "order": 6
 }

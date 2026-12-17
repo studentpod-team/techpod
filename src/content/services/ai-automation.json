@@ -1,7 +1,12 @@
 {
   "name": "AI & Automation",
-  "text": "Practical AI features and workflows that remove manual effort.",
+  "text": "AI agents, assistants and automated workflows that take real work off your team.",
+  "points": [
+    "AI agents and agentic workflows",
+    "Assistants, chatbots and custom AI integrations",
+    "Document processing and system integrations"
+  ],
   "visual": "graph",
   "width": "82%",
-  "order": 4
+  "order": 1
 }

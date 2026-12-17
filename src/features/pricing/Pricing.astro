@@ -5,11 +5,11 @@ import PricingPlan from './PricingPlan.astro';
 
 const plans = (await getCollection('pricing')).sort((a, b) => a.data.order - b.data.order);
 ---
-<Section id="pricing" eyebrow="Pricing" title="Simple, transparent pricing.">
+<Section id="pricing" eyebrow="Pricing & engagement" title="Three ways to work together.">
   <div class="plans">
     {plans.map((p, i) => <PricingPlan {...p.data} index={i} />)}
   </div>
-  <p class="plans__note">Starting prices in SGD. Final pricing depends on scope.</p>
+  <p class="plans__note">Prices in SGD. Every engagement is scoped with you before work starts. Not sure which fits? Tell us about your project and we will recommend one.</p>
 </Section>
 
 <style>

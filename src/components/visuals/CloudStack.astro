@@ -1,0 +1,44 @@
+---
+// Cloud Solutions visual: a cloud above three stacked servers. Deploys "flow" down from the cloud;
+// status lights pulse once each layer is live. Decorative (aria-hidden); animation runs only when the slide is active.
+const layers = [150, 188, 226];
+---
+<div class="cs" aria-hidden="true">
+  <svg viewBox="0 0 400 300" fill="none">
+    <path class="flow" d="M200 104 V 150" />
+    {layers.slice(0, -1).map((y) => <path class="flow flow--s" d={`M200 ${y + 26} V ${y + 38}`} />)}
+    <g class="cloud"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" transform="translate(128 -10) scale(6)" vector-effect="non-scaling-stroke" /></g>
+    {layers.map((y, i) => (
+      <g class="srv" style={`--i:${i}`}>
+        <rect x="110" y={y} width="180" height="26" rx="7" />
+        <line x1="130" y1={y + 13} x2="190" y2={y + 13} class="bar" />
+        <circle cx="262" cy={y + 13} r="3.5" class="led" />
+        <circle cx="274" cy={y + 13} r="3.5" class="led led--b" />
+      </g>
+    ))}
+  </svg>
+</div>
+
+<style>
+  .cs { width: 100%; aspect-ratio: 4 / 3; background: #fff; border: 1px solid var(--color-border); border-radius: 14px; box-shadow: var(--shadow-lg); }
+  svg { width: 100%; height: 100%; display: block; }
+  .cloud path { stroke: #0a0a0a; stroke-width: 2; stroke-linejoin: round; fill: #f5f5f7; }
+  .srv rect { fill: #fff; stroke: #0a0a0a; stroke-width: 2; }
+  .bar { stroke: #0a0a0a; stroke-opacity: .25; stroke-width: 3; stroke-linecap: round; }
+  .led { fill: var(--color-accent); }
+  .led--b { fill: #0a0a0a; fill-opacity: .2; }
+  .flow { stroke: #0a0a0a; stroke-opacity: .4; stroke-width: 1.5; stroke-dasharray: 4 5; }
+  /* Services story: servers rise into place one by one, then the deploy line flows and the lights pulse. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.story__visual.is-active) .cloud { transform-box: fill-box; transform-origin: center; animation: pop 600ms var(--ease-out) 100ms both, bob 6s ease-in-out 1s infinite; }
+    :global(.story__visual.is-active) .srv { animation: rise 700ms var(--ease-out) calc(300ms + var(--i) * 140ms) both; }
+    :global(.story__visual.is-active) .flow { animation: fade 600ms var(--ease-out) 300ms both, flow 1.6s linear infinite; }
+    :global(.story__visual.is-active) .led { animation: blink 2.4s ease-in-out calc(900ms + var(--i, 0) * 300ms) infinite; }
+  }
+  @keyframes pop { from { opacity: 0; transform: scale(.6); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes flow { to { stroke-dashoffset: -18; } }
+  @keyframes bob { 50% { transform: translateY(-4px); } }
+  @keyframes blink { 50% { opacity: .25; } }
+</style>

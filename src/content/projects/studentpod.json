@@ -5,5 +5,11 @@
   "image": "../../assets/projects/studentpod.webp",
   "device": "desktop",
   "url": "https://studentpod.co/",
-  "order": 1
+  "order": 1,
+  "tags": [
+    "Web platform",
+    "AI career guidance",
+    "Courses, jobs and internships"
+  ],
+  "ai": true
 }

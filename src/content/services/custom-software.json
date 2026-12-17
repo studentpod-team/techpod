@@ -1,7 +1,12 @@
 {
   "name": "Custom Software Solutions",
-  "text": "Tailored systems and integrations for your specific business.",
+  "text": "Tailored systems, SaaS products and enterprise integrations for your specific business.",
+  "points": [
+    "SaaS and enterprise solutions",
+    "Integrations and APIs",
+    "Built to grow with you"
+  ],
   "visual": "blocks",
   "width": "86%",
-  "order": 5
+  "order": 3
 }
