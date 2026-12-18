@@ -1,0 +1,14 @@
+{
+  "title": "TutorPOD",
+  "category": "Tuition Platform \u00b7 Web",
+  "description": "A tuition platform for ACCA, CIMA and IB Business and Economics students in Singapore and online, with tutor finder, online courses and Premium revision resources.",
+  "image": "../../assets/projects/tutorpod.webp",
+  "device": "desktop",
+  "url": "https://tutor.studentpod.co/",
+  "order": 6,
+  "tags": [
+    "Web platform",
+    "Tutor finder",
+    "Online courses and Premium resources"
+  ]
+}

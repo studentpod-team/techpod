@@ -19,7 +19,7 @@ export const site = {
     { label: 'FAQ', href: '#faq' },
   ],
   contact: {
-    email: 'studentpodbiz@gmail.com',
+    email: 'hello@studentpod.co',
     whatsapp,
     phone: '+65 8221 6648',
     /** Form backend URL (e.g. a Formspree endpoint https://formspree.io/f/xxxx). Empty = the form opens the visitor's email app instead. */
@@ -62,7 +62,7 @@ export const site = {
       { q: 'Can you build AI agents and automate our processes?', a: 'Yes. We build AI agents and agentic workflows, assistants and chatbots, document processing, and integrations that connect your existing systems so repetitive work runs on its own.' },
       { q: 'Do you also handle cloud and DevOps?', a: 'Yes. We design cloud architecture, deploy and migrate applications, set up CI/CD pipelines, and maintain and optimise the infrastructure so it stays reliable and scalable.' },
       { q: 'How does a project work?', a: 'We start by understanding your goals and agreeing the scope. Then we design, build and launch in clear milestones, with regular updates along the way, and stay available for support afterwards.' },
-      { q: 'How much does it cost?', a: 'Fixed-scope projects start from S$1,200. Larger products, AI and cloud work, and ongoing teams are quoted after we understand what you need. See the engagement models above, or tell us about your project.' },
+      { q: 'How much does it cost?', a: 'Fixed-scope projects start from S$1,800. Larger products, AI and cloud work, and ongoing teams are quoted after we understand what you need. See the engagement models above, or tell us about your project.' },
       { q: 'Can you work with our existing systems?', a: 'Yes. We integrate with the tools and platforms you already use, and can modernise or migrate older systems step by step instead of rebuilding everything at once.' },
       { q: 'Do you offer support after launch?', a: 'Yes. Our Ongoing Support model covers maintenance, monitoring, cloud cost and performance tuning, and continuous improvements.' },
       { q: 'How do we get started?', a: 'Send us a short description of your project through the contact form, email or WhatsApp. We will come back to you to talk through the next steps.' },
