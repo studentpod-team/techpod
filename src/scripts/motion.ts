@@ -73,7 +73,7 @@ if (pin) {
   // A stuck sticky element reports its stuck position, so the native #pricing jump lands on About (which
   // covers it). Scroll to where the pin sits in normal flow (just below the previous section) instead.
   const prev = pin.previousElementSibling;
-  document.querySelectorAll<HTMLAnchorElement>('a[href="#pricing"]').forEach((a) => {
+  document.querySelectorAll<HTMLAnchorElement>('a[href$="#pricing"]').forEach((a) => {
     a.addEventListener('click', (e) => {
       if (!prev) return;
       e.preventDefault();
@@ -161,7 +161,8 @@ if (nav) {
 const spyLinks = [...document.querySelectorAll<HTMLAnchorElement>('.nav__desktop a')];
 const mobileLinks = [...document.querySelectorAll<HTMLAnchorElement>('.nav__mobile li a')];
 const indicator = document.querySelector<HTMLElement>('.nav__indicator');
-if (spyLinks.length) {
+// Scroll-spy only applies on the home page, where the sections are.
+if (spyLinks.length && document.querySelector('[data-hero]')) {
   const targets = spyLinks.map((a, i) => ({ a, m: mobileLinks[i], el: a.hash && a.hash !== '#top' ? document.querySelector(a.hash) : null }));
   const live = new Set<Element>();
   let current: HTMLAnchorElement | undefined;
@@ -257,7 +258,7 @@ if (form) {
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ name: d.name, email: d.from, message: d.message, services: d.services.join(', '), plan: d.plan, _subject: `Project enquiry from ${d.name}` }),
+        body: JSON.stringify({ name: d.name, email: d.from, message: d.message, _gotcha: field('_gotcha'), services: d.services.join(', '), plan: d.plan, _subject: `Project enquiry from ${d.name}` }),
       });
       if (!res.ok) throw new Error(String(res.status));
       submit?.setAttribute('data-state', 'done');

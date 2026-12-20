@@ -7,5 +7,28 @@
   ],
   "visual": "browser",
   "width": "82%",
-  "order": 4
+  "order": 4,
+  "seoTitle": "Web Design & Development in Singapore",
+  "seoDescription": "Fast, accessible websites and web apps for businesses in Singapore, with performance and SEO built in. Fixed-scope projects from S$1,800.",
+  "sections": [
+    {
+      "heading": "What it covers",
+      "text": "Websites and web applications that are fast and accessible, with performance, accessibility and SEO built in."
+    },
+    {
+      "heading": "What it costs",
+      "text": "Fixed-scope projects start from S$1,800, with a fixed price and fixed timeline. Larger products are quoted after we understand what you need."
+    },
+    {
+      "heading": "What you get",
+      "text": "Scope agreed up front, design, build and launch, responsive pages, and handover with documentation."
+    }
+  ],
+  "related": [
+    "studentpod",
+    "the-gift-concept",
+    "the-accountant",
+    "recipe-rendezvous",
+    "tutorpod"
+  ]
 }

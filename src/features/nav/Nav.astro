@@ -1,12 +1,13 @@
 ---
 import Button from '../../components/Button.astro';
 import Container from '../../components/Container.astro';
+import Logo from '../../components/Logo.astro';
 import { site } from '../../config/site';
 ---
 <header class="nav">
   <Container>
     <div class="nav__bar">
-      <a class="nav__brand" href="#top" aria-label={`${site.name} home`}>{site.name}</a>
+      <a class="nav__brand" href="/#top" aria-label={`${site.name} home`}><Logo variant="horizontal" /></a>
 
       <nav class="nav__desktop" aria-label="Primary">
         <ul>
@@ -44,7 +45,7 @@ import { site } from '../../config/site';
   /* With JS, the bar is transparent and borderless at the very top (motion.ts sets data-scrolled after 8px). */
   :global(.js) .nav:not([data-scrolled]) { background: transparent; backdrop-filter: none; border-bottom-color: transparent; }
   .nav__bar { display: flex; align-items: center; justify-content: space-between; height: var(--nav-height); }
-  .nav__brand { font-weight: 800; letter-spacing: -0.03em; font-size: 1.25rem; text-decoration: none; }
+  .nav__brand { display: inline-flex; align-items: center; text-decoration: none; }
   ul { list-style: none; margin: 0; padding: 0; }
   .nav__desktop, .nav__cta { display: none; }
 

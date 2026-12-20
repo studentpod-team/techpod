@@ -8,5 +8,24 @@
   ],
   "visual": "graph",
   "width": "82%",
-  "order": 1
+  "order": 1,
+  "seoTitle": "AI Agents & Business Automation in Singapore",
+  "seoDescription": "AI agents, assistants and automated workflows for businesses in Singapore, connected to the systems you already use.",
+  "sections": [
+    {
+      "heading": "What it covers",
+      "text": "We build AI agents and agentic workflows, assistants and chatbots, document processing, and integrations that connect your existing systems so repetitive work runs on its own."
+    },
+    {
+      "heading": "When it helps",
+      "text": "It suits work your team repeats often and can describe clearly: answering the same questions, moving details from documents into a system, or passing information between tools by hand."
+    },
+    {
+      "heading": "How we start",
+      "text": "We begin with one process. We agree what it should do, where a person still needs to check it, and which data it may use, then build and launch it in clear milestones."
+    }
+  ],
+  "related": [
+    "studentpod"
+  ]
 }

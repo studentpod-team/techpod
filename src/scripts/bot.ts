@@ -204,7 +204,7 @@ if (wrap && move && bot && bubble && textEl && ctaEl) {
 
   // Scrolling way too fast (desktop only; link jumps don't count) makes Pod dizzy.
   let navJump = 0;
-  document.addEventListener('click', (e) => { if ((e.target as Element).closest('a[href^="#"], [data-story-dot], [data-story-item]')) navJump = performance.now() + 2500; });
+  document.addEventListener('click', (e) => { if ((e.target as Element).closest('a[href*="#"], [data-story-dot], [data-story-item]')) navJump = performance.now() + 2500; });
   let lastY = scrollY;
   let lastT = performance.now();
   let fast = 0;

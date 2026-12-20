@@ -1,6 +1,6 @@
 {
   "title": "TutorPOD",
-  "category": "Tuition Platform \u00b7 Web",
+  "category": "Tuition Platform · Web",
   "description": "A tuition platform for ACCA, CIMA and IB Business and Economics students in Singapore and online, with tutor finder, online courses and Premium revision resources.",
   "image": "../../assets/projects/tutorpod.webp",
   "device": "desktop",
@@ -10,5 +10,12 @@
     "Web platform",
     "Tutor finder",
     "Online courses and Premium resources"
-  ]
+  ],
+  "goal": "Help ACCA, CIMA and IB Business and Economics students, in Singapore and online, find tutors, courses and revision resources.",
+  "built": [
+    "A web platform",
+    "A tutor finder",
+    "Online courses and Premium revision resources"
+  ],
+  "result": "TutorPOD is live on the web."
 }

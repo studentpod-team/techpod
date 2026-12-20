@@ -1,0 +1,50 @@
+---
+// Shared frame for the service and case study pages: header, one h1, content slot, call to action.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../nav/Nav.astro';
+import Footer from '../footer/Footer.astro';
+import Container from '../../components/Container.astro';
+import Button from '../../components/Button.astro';
+import { site } from '../../config/site';
+
+interface Props {
+  title: string; // browser and search title, without the site name
+  description: string;
+  eyebrow: string;
+  heading: string;
+  lead: string;
+}
+const { title, description, eyebrow, heading, lead } = Astro.props;
+---
+<BaseLayout title={`${title} | ${site.name}`} description={description}>
+  <Nav />
+  <main id="main">
+    <Container>
+      <article class="detail">
+        <header>
+          <p class="detail__eyebrow">{eyebrow}</p>
+          <h1>{heading}</h1>
+          <p class="detail__lead">{lead}</p>
+        </header>
+        <slot />
+        <footer class="detail__cta">
+          <p>Have something like this in mind?</p>
+          <Button href="/#contact">Start a project</Button>
+        </footer>
+      </article>
+    </Container>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .detail { max-width: 48rem; padding-block: var(--space-12) var(--section-space); }
+  .detail__eyebrow { margin: 0 0 var(--space-4); font-size: var(--text-eyebrow); font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-accent-strong); }
+  h1 { margin: 0; font-size: var(--text-h2); line-height: 1.05; letter-spacing: -0.035em; text-wrap: balance; }
+  .detail__lead { margin: var(--space-6) 0 0; font-size: var(--text-lead); color: var(--color-text-soft); }
+  .detail :global(h2) { margin: var(--space-12) 0 var(--space-4); font-size: 1.5rem; letter-spacing: -0.02em; }
+  .detail :global(p) { line-height: 1.65; }
+  .detail :global(ul) { padding-left: 1.25rem; line-height: 1.8; }
+  .detail :global(a:not(.btn)) { color: var(--color-accent-strong); text-underline-offset: 4px; }
+  .detail__cta { margin-top: var(--space-12); padding-top: var(--space-8); border-top: 1px solid var(--color-border); }
+</style>

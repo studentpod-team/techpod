@@ -13,6 +13,10 @@ const projects = defineCollection({
     url: z.url(),
     tags: z.array(z.string()).default([]), // what we built: short capability labels
     ai: z.boolean().default(false), // shows an "AI-powered" label
+    // Case study page (pages/work/[id].astro). Only state what is true and checkable.
+    goal: z.string(),
+    built: z.array(z.string()),
+    result: z.string(),
     order: z.number(),
   }),
 });
@@ -43,6 +47,11 @@ const services = defineCollection({
     visual: z.enum(['browser', 'phone', 'canvas', 'graph', 'blocks', 'cloud']),
     width: z.string().regex(/^\d+%$/), // visual width inside the sticky stage, e.g. "82%"
     order: z.number(),
+    // Service page (pages/services/[id].astro)
+    seoTitle: z.string(),
+    seoDescription: z.string(),
+    sections: z.array(z.object({ heading: z.string(), text: z.string() })),
+    related: z.array(z.string()).default([]), // project ids
   }),
 });
 

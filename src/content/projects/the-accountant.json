@@ -1,10 +1,21 @@
 {
   "title": "The Accountant",
-  "category": "Professional Services \u00b7 Web",
+  "category": "Professional Services · Web",
   "description": "A clear, trustworthy website for a Singapore accounting and tax practice, built to turn visitors into consultation and quotation requests.",
   "image": "../../assets/projects/the-accountant.webp",
   "device": "desktop",
   "url": "https://www.accountingandtax.sg/",
-  "tags": ["Business website", "Consultation and quote requests", "WhatsApp contact"],
-  "order": 5
+  "tags": [
+    "Business website",
+    "Consultation and quote requests",
+    "WhatsApp contact"
+  ],
+  "order": 5,
+  "goal": "Give a Singapore accounting and tax practice a clear, trustworthy website that turns visitors into consultation and quotation requests.",
+  "built": [
+    "A business website",
+    "Consultation and quotation requests",
+    "WhatsApp contact"
+  ],
+  "result": "The website is live."
 }

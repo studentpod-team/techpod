@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../features/nav/Nav.astro';
+import Footer from '../features/footer/Footer.astro';
+import Container from '../components/Container.astro';
+import Button from '../components/Button.astro';
+import { site } from '../config/site';
+---
+
+<BaseLayout title={`Page not found | ${site.name}`} description="This page does not exist." noindex>
+  <Nav />
+  <main id="main">
+    <Container>
+      <div class="missing">
+        <h1>Page not found</h1>
+        <p>The page you are looking for does not exist or has moved.</p>
+        <Button href="/">Go to the home page</Button>
+      </div>
+    </Container>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .missing { min-height: 60svh; display: grid; align-content: center; justify-items: start; gap: var(--space-6); padding-block: var(--section-space); }
+  h1 { margin: 0; font-size: var(--text-h2); letter-spacing: -0.035em; line-height: 1.05; }
+  p { margin: 0; color: var(--color-text-muted); }
+</style>

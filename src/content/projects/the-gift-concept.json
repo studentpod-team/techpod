@@ -1,6 +1,6 @@
 {
   "title": "The Gift Concept",
-  "category": "E-commerce \u00b7 Web",
+  "category": "E-commerce · Web",
   "description": "An eco lifestyle store built around greener gifting, with an immersive full-screen storefront and a simple path to shop.",
   "image": "../../assets/projects/the-gift-concept.webp",
   "device": "desktop",
@@ -10,5 +10,12 @@
     "E-commerce",
     "Immersive storefront",
     "Simple path to shop"
-  ]
+  ],
+  "goal": "Present an eco lifestyle brand built around greener gifting, and make the way to shopping simple.",
+  "built": [
+    "An e-commerce website",
+    "An immersive full-screen storefront",
+    "A simple path to shop"
+  ],
+  "result": "The store is live on the web."
 }
