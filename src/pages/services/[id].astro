@@ -1,0 +1,37 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import DetailPage from '../../features/detail/DetailPage.astro';
+
+export async function getStaticPaths() {
+  const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+  const projects = await getCollection('projects');
+  return services.map((service) => ({
+    params: { id: service.id },
+    props: {
+      service,
+      others: services.filter((s) => s.id !== service.id),
+      work: service.data.related.map((id) => {
+        const project = projects.find((p) => p.id === id);
+        if (!project) throw new Error(`Service ${service.id}: no project called ${id}`);
+        return project;
+      }),
+    },
+  }));
+}
+
+interface Props { service: CollectionEntry<'services'>; others: CollectionEntry<'services'>[]; work: CollectionEntry<'projects'>[] }
+const { service, others, work } = Astro.props;
+const { name, text, points, seoTitle, seoDescription, sections } = service.data;
+---
+<DetailPage title={seoTitle} description={seoDescription} eyebrow="Service" heading={name} lead={text}>
+  {points.length > 0 && <ul>{points.map((p) => <li>{p}</li>)}</ul>}
+  {sections.map((s) => <><h2>{s.heading}</h2><p>{s.text}</p></>)}
+  {work.length > 0 && (
+    <>
+      <h2>Related work</h2>
+      <ul>{work.map((p) => <li><a href={`/work/${p.id}/`}>{p.data.title}</a>: {p.data.category}</li>)}</ul>
+    </>
+  )}
+  <h2>Other services</h2>
+  <ul>{others.map((s) => <li><a href={`/services/${s.id}/`}>{s.data.name}</a></li>)}</ul>
+</DetailPage>

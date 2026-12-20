@@ -4,26 +4,26 @@ const whatsapp = '6582216648'; // digits only, with country code
 export const site = {
   name: 'TechPod',
   lang: 'en',
-  title: 'TechPod — Software, AI & Cloud Solutions',
-  description: 'TechPod builds custom software, AI solutions, business automation and cloud infrastructure for growing businesses.',
+  title: 'Custom Software & AI Automation in Singapore | TechPod',
+  description: 'TechPod builds custom software, AI solutions, business automation and cloud infrastructure for growing businesses in Singapore.',
   /** Optional absolute-or-root path to a 1200x630 image in /public, e.g. '/og.png'. Adds og:image + large Twitter card. */
   ogImage: '/og.png' as string | undefined,
-  cta: { label: 'Start a Project', href: '#contact' },
+  cta: { label: 'Start a Project', href: '/#contact' },
   nav: [
-    { label: 'Home', href: '#top' },
-    { label: 'Services', href: '#services' },
-    { label: 'Projects', href: '#projects' },
-    { label: 'Pricing', href: '#pricing' },
-    { label: 'About', href: '#about' },
-    { label: 'Contact', href: '#contact' },
-    { label: 'FAQ', href: '#faq' },
+    { label: 'Home', href: '/#top' },
+    { label: 'Services', href: '/#services' },
+    { label: 'Projects', href: '/#projects' },
+    { label: 'Pricing', href: '/#pricing' },
+    { label: 'About', href: '/#about' },
+    { label: 'Contact', href: '/#contact' },
+    { label: 'FAQ', href: '/#faq' },
   ],
   contact: {
     email: 'hello@studentpod.co',
     whatsapp,
     phone: '+65 8221 6648',
-    /** Form backend URL (e.g. a Formspree endpoint https://formspree.io/f/xxxx). Empty = the form opens the visitor's email app instead. */
-    formEndpoint: '',
+    /** Form backend URL: our own route, src/pages/api/contact.ts. Empty = the form opens the visitor's email app instead. */
+    formEndpoint: '/api/contact',
   },
   // All social URLs are placeholders. WhatsApp is derived from contact.whatsapp.
   socials: [
@@ -35,9 +35,9 @@ export const site = {
   ],
   copy: {
     hero: {
-      eyebrow: 'Software · AI · Cloud',
+      eyebrow: 'Software, AI & cloud in Singapore',
       headline: ['Build.', 'Automate.', 'Scale.'],
-      lead: 'TechPod is a technology partner for custom software, AI agents, workflow automation and cloud infrastructure.',
+      lead: 'TechPod is a technology partner for custom software, AI agents, workflow automation and cloud infrastructure, serving businesses in Singapore.',
       primary: 'See our work',
       secondary: 'Start a project',
     },

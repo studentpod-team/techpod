@@ -7,5 +7,24 @@
   ],
   "visual": "phone",
   "width": "34%",
-  "order": 5
+  "order": 5,
+  "seoTitle": "Mobile App Development in Singapore",
+  "seoDescription": "iOS and Android app development for businesses in Singapore, from the first idea through store release and support.",
+  "sections": [
+    {
+      "heading": "What it covers",
+      "text": "iOS and Android apps, taken from idea to store: design, development, launch, store release and support."
+    },
+    {
+      "heading": "Before you build",
+      "text": "It helps to settle who the app is for, the one job it must do well, and whether it needs a phone app at all or a web app would serve."
+    },
+    {
+      "heading": "How we deliver",
+      "text": "We agree the scope, then design, build and launch in clear milestones, with regular updates along the way."
+    }
+  ],
+  "related": [
+    "swapthat"
+  ]
 }

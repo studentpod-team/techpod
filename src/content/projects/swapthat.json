@@ -1,6 +1,6 @@
 {
   "title": "SwapThat",
-  "category": "Mobile App \u00b7 Android",
+  "category": "Mobile App · Android",
   "description": "A free swap app that matches people nearby who want to trade items of similar value. Chat in-app and swap in person, no cash needed.",
   "image": "../../assets/projects/swapthat.webp",
   "device": "phone",
@@ -10,5 +10,12 @@
     "Android app",
     "Location-based matching",
     "In-app chat"
-  ]
+  ],
+  "goal": "Let people nearby trade items of similar value without using cash.",
+  "built": [
+    "An Android app",
+    "Location-based matching",
+    "In-app chat, so people can arrange to swap in person"
+  ],
+  "result": "SwapThat is free to use and has its own website."
 }

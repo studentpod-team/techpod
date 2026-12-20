@@ -1,0 +1,31 @@
+---
+/** TechPod logo (brand guidelines v3.0). The mark is the supplied two-piece geometry, unchanged.
+ *  Minimum sizes: symbol 24px, horizontal lockup 120px. */
+interface Props {
+  variant?: 'symbol' | 'horizontal';
+  tone?: 'light' | 'reversed';
+  label?: string;
+}
+const { variant = 'horizontal', tone = 'light', label } = Astro.props;
+---
+<span class:list={['logo', `logo--${tone}`]} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+  <svg class="logo__mark" viewBox="0 0 24 21" width="24" height="21" focusable="false" aria-hidden="true">
+    <path class="logo__curve" d="M0 0H14.4C20.7 0 24 3.6 24 9C24 14.4 20.1 17.7 15.6 17.7H12.3V12.6H15.6C17.7 12.6 19.2 11.4 19.2 9C19.2 6.6 17.7 5.1 14.4 5.1H0Z" />
+    <rect class="logo__stem" x="5.1" y="6.9" width="5.1" height="14.1" />
+  </svg>
+  {variant === 'horizontal' && <span class="logo__word">TechPod</span>}
+</span>
+
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 0.5rem; line-height: 1; color: var(--color-text); }
+  .logo--reversed { color: #fff; }
+  .logo__mark { height: 1.3rem; width: auto; flex: none; fill: var(--color-accent); }
+  .logo--reversed .logo__mark { fill: var(--color-accent-on-dark); }
+  .logo__word { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.04em; font-size: 1.3125rem; }
+
+  /* Load reveal: both pieces together, 350ms ease-out (guidelines: 250-400ms). */
+  @media (prefers-reduced-motion: no-preference) {
+    .logo__curve, .logo__stem { animation: logo-in 350ms var(--ease-out, ease-out) both; }
+  }
+  @keyframes logo-in { from { opacity: 0; transform: translateY(3px); } }
+</style>

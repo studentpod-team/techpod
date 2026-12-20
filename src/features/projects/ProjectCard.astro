@@ -5,6 +5,7 @@ import BrowserMockup from '../../components/visuals/BrowserMockup.astro';
 import PhoneMockup from '../../components/visuals/PhoneMockup.astro';
 
 interface Props {
+  id: string;
   title: string;
   category: string;
   description: string;
@@ -15,7 +16,7 @@ interface Props {
   ai?: boolean;
   index: number;
 }
-const { title, category, description, image, device, url, tags = [], ai = false, index } = Astro.props;
+const { id, title, category, description, image, device, url, tags = [], ai = false, index } = Astro.props;
 const flip = index % 2 === 1;
 const alt = `${title} ${device === 'phone' ? 'app' : 'website'} screenshot`;
 const sizes = device === 'phone' ? '300px' : '(min-width: 52rem) 62vw, 95vw';
@@ -40,10 +41,14 @@ const sizes = device === 'phone' ? '300px' : '(min-width: 52rem) 62vw, 95vw';
     <p class="project__desc rv" style="--i:3">{description}</p>
     {tags.length > 0 && <ul class="project__tags rv" style="--i:4" aria-label="What we built">{tags.map((t) => <li>{t}</li>)}</ul>}
     <p class="project__visit rv" style="--i:5" aria-hidden="true">Visit live site <span>↗</span></p>
+    <p class="project__case rv" style="--i:6"><a href={`/work/${id}/`}>Read the case study<span class="visually-hidden">: {title}</span></a></p>
   </div>
 </article>
 
 <style>
+  /* Above the card-wide live-site link, if there is one. */
+  .project__case { position: relative; z-index: 2; margin: var(--space-4) 0 0; font-weight: 600; font-size: 0.9375rem; }
+  .project__case a { color: var(--color-accent-strong); text-underline-offset: 4px; }
   /* One project per screen: every card fills the viewport and centres its content,
      and every stage shares the same ratio so desktop and phone projects weigh the same. */
   .project { position: relative; display: grid; gap: var(--space-8); align-items: center; padding-block: var(--space-12); }

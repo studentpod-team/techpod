@@ -8,5 +8,22 @@
   ],
   "visual": "cloud",
   "width": "82%",
-  "order": 2
+  "order": 2,
+  "seoTitle": "Cloud & DevOps Services in Singapore",
+  "seoDescription": "Cloud architecture, deployment, migration and CI/CD pipelines for businesses in Singapore, with ongoing tuning and maintenance.",
+  "sections": [
+    {
+      "heading": "What it covers",
+      "text": "We design cloud architecture, deploy and migrate applications, set up CI/CD pipelines, and maintain and optimise the infrastructure so it stays reliable and scalable."
+    },
+    {
+      "heading": "Moving an existing system",
+      "text": "Older systems can be modernised or migrated step by step instead of being rebuilt all at once."
+    },
+    {
+      "heading": "After launch",
+      "text": "Our Ongoing Support model covers maintenance, monitoring, cloud cost and performance tuning, and continuous improvements."
+    }
+  ],
+  "related": []
 }

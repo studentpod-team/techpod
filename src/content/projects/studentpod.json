@@ -1,6 +1,6 @@
 {
   "title": "Studentpod",
-  "category": "EdTech Platform \u00b7 Web",
+  "category": "EdTech Platform · Web",
   "description": "An all-in-one hub for high-school students: courses and upskilling, AI career guidance, internships, jobs and student discounts in one place.",
   "image": "../../assets/projects/studentpod.webp",
   "device": "desktop",
@@ -11,5 +11,12 @@
     "AI career guidance",
     "Courses, jobs and internships"
   ],
-  "ai": true
+  "ai": true,
+  "goal": "Give high-school students one place for courses and upskilling, career guidance, internships, jobs and student discounts, instead of many separate sources.",
+  "built": [
+    "A web platform that brings these services together",
+    "AI career guidance",
+    "Courses, jobs and internships"
+  ],
+  "result": "Studentpod is live on the web."
 }

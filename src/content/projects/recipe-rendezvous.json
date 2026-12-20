@@ -1,6 +1,6 @@
 {
   "title": "Recipe Rendezvous",
-  "category": "Food & Recipes \u00b7 Web",
+  "category": "Food & Recipes · Web",
   "description": "A warm, playful recipe platform for home cooks to discover, share and celebrate their culinary creativity.",
   "image": "../../assets/projects/recipe-rendezvous.webp",
   "device": "desktop",
@@ -10,5 +10,12 @@
     "Web platform",
     "Recipe sharing",
     "Community"
-  ]
+  ],
+  "goal": "Give home cooks a warm, playful place to discover, share and celebrate their cooking.",
+  "built": [
+    "A web platform",
+    "Recipe sharing",
+    "Community features"
+  ],
+  "result": "Recipe Rendezvous is live on the web."
 }

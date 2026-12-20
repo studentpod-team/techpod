@@ -1,0 +1,45 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import DetailPage from '../../features/detail/DetailPage.astro';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  const services = await getCollection('services');
+  return projects.map((project) => ({
+    params: { id: project.id },
+    props: {
+      project,
+      others: projects.filter((p) => p.id !== project.id),
+      used: services.filter((s) => s.data.related.includes(project.id)),
+    },
+  }));
+}
+
+interface Props { project: CollectionEntry<'projects'>; others: CollectionEntry<'projects'>[]; used: CollectionEntry<'services'>[] }
+const { project, others, used } = Astro.props;
+const { title, category, description, image, device, url, goal, built, result } = project.data;
+---
+<DetailPage title={`${title} case study`} description={description} eyebrow={category} heading={title} lead={description}>
+  <p><Image src={image} alt={`${title} ${device === 'phone' ? 'app' : 'website'} screenshot`} widths={device === 'phone' ? [260, 520] : [480, 768, 1100]} sizes={device === 'phone' ? '260px' : '(min-width: 52rem) 48rem, 92vw'} class:list={['shot', { 'shot--phone': device === 'phone' }]} /></p>
+  <h2>The goal</h2>
+  <p>{goal}</p>
+  <h2>What we built</h2>
+  <ul>{built.map((b) => <li>{b}</li>)}</ul>
+  <h2>Result</h2>
+  <p>{result} <a href={url} target="_blank" rel="noopener noreferrer">Visit {title}<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+  {used.length > 0 && (
+    <>
+      <h2>Services involved</h2>
+      <ul>{used.map((s) => <li><a href={`/services/${s.id}/`}>{s.data.name}</a></li>)}</ul>
+    </>
+  )}
+  <h2>More work</h2>
+  <ul>{others.map((p) => <li><a href={`/work/${p.id}/`}>{p.data.title}</a></li>)}</ul>
+</DetailPage>
+
+<style>
+  .shot { width: 100%; height: auto; border: 1px solid var(--color-border); border-radius: var(--radius); }
+  .shot--phone { max-width: 16rem; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>

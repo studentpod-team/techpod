@@ -8,5 +8,25 @@
   ],
   "visual": "blocks",
   "width": "86%",
-  "order": 3
+  "order": 3,
+  "seoTitle": "Custom Software Development in Singapore",
+  "seoDescription": "Custom systems, SaaS products and integrations built for how your business works. Based on an agreed scope, delivered in milestones.",
+  "sections": [
+    {
+      "heading": "What it covers",
+      "text": "Tailored systems, SaaS and enterprise solutions, integrations and APIs, built around your specific business and ready to grow with it."
+    },
+    {
+      "heading": "Custom or off the shelf",
+      "text": "Custom software makes sense when existing tools force your team into workarounds, or when the product itself is what you sell. If a ready-made tool fits, connecting it to your systems may be enough."
+    },
+    {
+      "heading": "How a project works",
+      "text": "We start by understanding your goals and agreeing the scope. Then we design, build and launch in clear milestones, with regular updates, and stay available for support."
+    }
+  ],
+  "related": [
+    "studentpod",
+    "tutorpod"
+  ]
 }

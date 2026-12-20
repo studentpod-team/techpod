@@ -7,5 +7,25 @@
   ],
   "visual": "canvas",
   "width": "82%",
-  "order": 6
+  "order": 6,
+  "seoTitle": "UI/UX Design Services in Singapore",
+  "seoDescription": "Product strategy, UX research, design systems and interface design for web and mobile products.",
+  "sections": [
+    {
+      "heading": "What it covers",
+      "text": "Product strategy and UX research, design systems and digital experiences: clear, considered interfaces grounded in how people actually work."
+    },
+    {
+      "heading": "When to bring design in",
+      "text": "Early is best, before anything is built, so the flows are agreed while they are still cheap to change. It also helps an existing product that people find hard to use."
+    },
+    {
+      "heading": "From design to build",
+      "text": "The same team can design and build, so the finished product stays close to what you approved."
+    }
+  ],
+  "related": [
+    "the-gift-concept",
+    "swapthat"
+  ]
 }
