@@ -1,0 +1,258 @@
+---
+// "Grow with us": our differentiator. Experienced professionals lead; interns and newcomers contribute beside them.
+// A pinned dark stage scrubbed by scroll: scattered particles gather together with the text, hold while the three steps
+// advance, then spread apart again. Scroll progress -> --v (0 scattered .. 1 formed), written by scripts/team-field.ts;
+// the text below animates from --v with pure CSS. With no JS or reduced motion everything simply shows, formed.
+import Container from '../../components/Container.astro';
+import Button from '../../components/Button.astro';
+import { site } from '../../config/site';
+
+const { eyebrow, title, statement, cards, cta } = site.copy.team;
+
+// Deterministic pseudo-random (so server and browser agree): each piece of text gets its own scatter offset and stagger.
+const rnd = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const scatter = (i: number, total: number, spread: number) => {
+  const sx = Math.round((rnd(i * 3 + 1) - 0.5) * 2 * spread * 1.5);
+  const sy = Math.round((rnd(i * 3 + 2) - 0.5) * 2 * spread);
+  const rot = Math.round((rnd(i * 3 + 3) - 0.5) * 90);
+  const d = (i / Math.max(1, total - 1)) * 0.75 + rnd(i + 91) * 0.25; // arrival order, slightly shuffled
+  return `--x:${sx}px;--y:${sy}px;--rot:${rot}deg;--d:${d.toFixed(2)}`;
+};
+
+// Headline: per letter. First word solid, the rest outlined (same look as About's "Why TechPod.").
+const titleWords = title.split(' ');
+const letters = title.replace(/ /g, '').length;
+let li = 0;
+const headline = titleWords.map((word, wi) => ({
+  outline: wi > 0,
+  chars: [...word].map((ch) => ({ ch, style: scatter(li++, letters, 340) })),
+}));
+// Statement: per word.
+const words = statement.split(' ').map((w, i, all) => ({ w, style: scatter(i + 40, all.length, 200) }));
+---
+<section id="team" class="team" aria-labelledby="team-title" data-team-stage data-active="0">
+  <div class="team__pin">
+    <div class="team__field" aria-hidden="true">
+      <canvas data-team-field></canvas>
+      <p class="team__legend"><span><i></i>Professional</span><span><i class="is-teal"></i>Newcomers</span></p>
+    </div>
+
+    <Container>
+      <div class="team__copy">
+        <header class="team__head">
+          <p class="team__eyebrow sc" style="--d:0.02;--x:-40px;--y:0px;--rot:0deg">{eyebrow}</p>
+          <h2 id="team-title" class="team__title" aria-label={title}>
+            <span aria-hidden="true">
+              {headline.map((word) => (
+                <><span class:list={['word', { 'is-outline': word.outline }]}>{[...word.chars].map((c) => <span class="sc" style={c.style}>{c.ch}</span>)}</span>{' '}</>
+              ))}
+            </span>
+          </h2>
+        </header>
+
+        <p class="team__statement">
+          <span class="sr">{statement}</span>
+          <span aria-hidden="true">{words.map((w) => <><span class="sc w" style={w.style}>{w.w}</span>{' '}</>)}</span>
+        </p>
+
+        <ol class="steps sc" style="--d:0.55;--x:0px;--y:60px;--rot:0deg">
+          {cards.map((c, i) => (
+            <li class:list={['step', { 'is-active': i === 0 }]}>
+              <button type="button" class="step__btn" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`step-${i}`}>
+                <span class="step__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span class="step__title">{c.title}</span>
+                <span class="step__chev" aria-hidden="true"></span>
+              </button>
+              <div class="step__body" id={`step-${i}`}>
+                <p>{c.text}</p>
+              </div>
+              <span class="step__bar" aria-hidden="true"><i></i></span>
+            </li>
+          ))}
+        </ol>
+
+        <div class="team__cta sc" style="--d:0.8;--x:0px;--y:50px;--rot:0deg">
+          <Button href={cta.href} variant="inverse">{cta.label}</Button>
+        </div>
+      </div>
+    </Container>
+  </div>
+</section>
+
+<script>
+  import { initTeamField } from '../../scripts/team-field';
+
+  const stage = document.querySelector<HTMLElement>('[data-team-stage]');
+  if (stage) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const steps = [...stage.querySelectorAll<HTMLElement>('.step')];
+
+    // Two scroll measures: `enter` 0..1 while the section scrolls into view (particles + text gather, so it is already
+    // formed when it pins) and `pin` 0..1 through the pinned track (hold, then spread).
+    const prog = { enter: 0, pin: 0 };
+    const measure = () => {
+      const r = stage.getBoundingClientRect();
+      prog.enter = clamp((innerHeight - r.top) / (innerHeight * 0.9));
+      prog.pin = clamp(-r.top / Math.max(1, r.height - innerHeight));
+    };
+
+    // ---- Steps ----
+    let manual = false; // hover/click/focus takes over until scrolling moves to another step
+    let scrollStep = 0;
+    const show = (n: number) => {
+      stage.dataset.active = String(n);
+      steps.forEach((s, k) => {
+        s.classList.toggle('is-active', k === n);
+        s.querySelector('.step__btn')?.setAttribute('aria-expanded', String(k === n));
+      });
+    };
+    const pick = (k: number) => { manual = true; show(k); stage.style.setProperty('--sp', '1'); };
+    steps.forEach((s, k) => {
+      const btn = s.querySelector<HTMLElement>('.step__btn')!;
+      btn.addEventListener('click', () => pick(k));
+      btn.addEventListener('focus', () => pick(k));
+      s.addEventListener('pointerenter', (e) => { if ((e as PointerEvent).pointerType === 'mouse') pick(k); });
+    });
+
+    // Through the first 72% of the pinned track the three steps advance with scroll; each hairline fills as a scrub bar.
+    const apply = () => {
+      measure();
+      const hold = clamp(prog.pin / 0.72) * 3;
+      const idx = Math.min(2, Math.floor(hold));
+      if (idx !== scrollStep) { scrollStep = idx; manual = false; show(idx); }
+      if (!manual) stage.style.setProperty('--sp', (hold - idx).toFixed(3));
+    };
+
+    if (!reduce) {
+      stage.classList.add('is-live'); // turns on the tall pinned track (no JS / reduced motion = static, formed)
+      let ticking = false;
+      const schedule = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; apply(); }); } };
+      addEventListener('scroll', schedule, { passive: true });
+      addEventListener('resize', schedule);
+      apply();
+
+      // Nav/footer links and #team on load land on the formed view, not the empty scattered start.
+      const landing = () => stage.getBoundingClientRect().top + scrollY + 0.1 * (stage.offsetHeight - innerHeight);
+      document.querySelectorAll<HTMLAnchorElement>('a[href$="#team"]').forEach((a) => {
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          scrollTo({ top: landing(), behavior: 'smooth' });
+          history.pushState(null, '', '#team');
+        });
+      });
+      if (location.hash === '#team') requestAnimationFrame(() => scrollTo({ top: landing(), behavior: 'auto' }));
+    }
+
+    const canvas = stage.querySelector<HTMLCanvasElement>('[data-team-field]');
+    if (canvas) initTeamField(canvas, stage, () => (reduce ? { enter: 1, pin: 0.3 } : prog));
+  }
+</script>
+
+<style>
+  /* Dark stage, same inverse tokens as About. Sits before the pinned pricing section. */
+  .team {
+    --v: 1; /* assembly: 1 = formed. The engine overwrites it from scroll; stays 1 with no JS / reduced motion. */
+    --sp: 1; /* progress of the active step's hairline */
+    --color-border: var(--color-border-inverse);
+    --color-accent: var(--color-accent-on-dark);
+    position: relative; background: var(--color-text); color: #fff;
+  }
+  /* The tall scroll track: gather happens while it scrolls in, then ~1.6 screens pinned (hold, then spread). */
+  .team.is-live { height: 260svh; }
+
+  .team__pin {
+    position: relative; isolation: isolate; overflow: clip;
+    display: grid; align-content: center;
+    min-height: 100svh;
+    padding-block: calc(var(--nav-height) + var(--space-8)) var(--space-12);
+  }
+  .team.is-live .team__pin { position: sticky; top: 0; height: 100svh; min-height: 0; }
+  /* No-JS / pre-paint fallback: a soft static halo where the field will be. */
+  .team__pin::before {
+    content: ''; position: absolute; inset: 0; z-index: -2;
+    background: radial-gradient(ellipse 40% 50% at 70% 50%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 70%);
+  }
+
+  /* ---- Field ---- */
+  .team__field { position: absolute; inset: 0; z-index: -1; }
+  .team__field canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } /* no mask: an animated mask re-composites every frame */
+  /* Centred under the orb, clear of the floating bot in the corner. */
+  .team__legend { position: absolute; left: 50%; bottom: var(--space-6); transform: translateX(-50%); display: flex; gap: var(--space-6); margin: 0; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-text-muted-inverse); opacity: var(--v); }
+  .team__legend span { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .team__legend i { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+  .team__legend i.is-teal { background: var(--color-accent); }
+
+  /* ---- Scatter/gather text: every .sc animates from --v with CSS only ---- */
+  .sc {
+    --e: clamp(0, calc(var(--v, 1) * 1.7 - var(--d, 0) * 0.7), 1); /* this piece's own arrival, staggered by --d */
+    --k: calc(var(--e) * var(--e) * (3 - 2 * var(--e))); /* smoothstep */
+    opacity: var(--k);
+    transform: translate3d(calc((1 - var(--k)) * var(--x, 0px)), calc((1 - var(--k)) * var(--y, 0px)), 0) rotate(calc((1 - var(--k)) * var(--rot, 0deg)));
+    filter: blur(calc((1 - var(--k)) * 8px));
+  }
+  .team[data-formed] .sc { filter: none; } /* no blur layers while idle */
+  .team:not([data-formed]) .sc { will-change: transform, opacity; }
+  .steps.sc, .team__cta.sc { filter: none; } /* big blocks: fade and slide only (blur on large areas is costly) */
+  .team__head .sc, .w, .team__title .sc { display: inline-block; }
+  .team__eyebrow.sc { display: flex; }
+  /* Nothing scattered is clickable. */
+  .team.is-live:not([data-formed]) .team__copy { pointer-events: none; }
+
+  /* ---- Copy ---- */
+  .team__copy { max-width: 34rem; }
+  .team__head { margin-bottom: var(--space-6); }
+  .team__eyebrow { margin: 0 0 var(--space-4); font-size: var(--text-eyebrow); font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-accent); align-items: center; gap: var(--space-4); }
+  .team__eyebrow::before { content: ''; width: 1.5rem; height: 1px; background: var(--color-accent); }
+  .team__title { margin: 0; font-size: clamp(2.5rem, 7vw, 5.5rem); font-weight: 800; line-height: 0.95; letter-spacing: -0.055em; }
+  .word { display: inline-block; white-space: nowrap; }
+  .word.is-outline .sc { color: transparent; -webkit-text-stroke: 1.5px var(--color-accent); }
+  .team__statement { margin: 0 0 var(--space-8); max-width: 34ch; font-size: clamp(1.0625rem, 0.6vw + 0.95rem, 1.375rem); line-height: 1.45; color: rgba(255, 255, 255, 0.82); }
+  .team__cta { margin-top: var(--space-8); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* ---- Step list (accordion) ---- */
+  .steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-border); }
+  .step { position: relative; border-bottom: 1px solid var(--color-border); }
+  .step__btn {
+    display: grid; grid-template-columns: 2.25rem 1fr auto; align-items: center; gap: var(--space-2);
+    width: 100%; padding: var(--space-4) 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
+  }
+  .step__btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: var(--radius-sm); }
+  .step__num { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.1em; font-variant-numeric: tabular-nums; color: var(--color-text-muted-inverse); transition: color 300ms; }
+  .step__title { font-size: clamp(1.125rem, 0.8vw + 0.95rem, 1.5rem); font-weight: 600; letter-spacing: -0.025em; color: var(--color-text-muted-inverse); transition: color 300ms; }
+  .step__chev { width: 0.55rem; height: 0.55rem; margin-right: 0.25rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; color: var(--color-text-muted-inverse); transform: rotate(45deg) translate(-2px, -2px); transition: transform 400ms var(--ease-out), color 300ms; }
+  .step__body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 450ms var(--ease-out); }
+  .step__body p { overflow: hidden; margin: 0; padding-left: 2.5rem; max-width: 44ch; color: rgba(255, 255, 255, 0.72); opacity: 0; transition: opacity 350ms, padding-bottom 450ms var(--ease-out); }
+  .step.is-active .step__body { grid-template-rows: 1fr; }
+  .step.is-active .step__body p { opacity: 1; padding-bottom: var(--space-4); transition-delay: 120ms, 0ms; }
+  .step.is-active .step__title { color: #fff; }
+  .step.is-active .step__num, .step.is-active .step__chev { color: var(--color-accent); }
+  .step.is-active .step__chev { transform: rotate(225deg) translate(-2px, -2px); }
+  .step__btn:hover .step__title { color: #fff; }
+
+  /* Scrub bar: the active step's hairline fills as you scroll through its third of the hold. */
+  .step__bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; overflow: hidden; pointer-events: none; }
+  .step__bar i { display: block; height: 100%; background: var(--color-accent); transform: scaleX(0); transform-origin: left; }
+  .step.is-active .step__bar i { transform: scaleX(var(--sp)); }
+
+  /* Desktop: the orb sits right of the copy. */
+  @media (min-width: 52rem) {
+    .team__legend { left: 70%; bottom: var(--space-8); }
+  }
+  /* Phones: orb above, copy anchored to the bottom, everything within one screen. */
+  @media (max-width: 51.99rem) {
+    .team__pin { align-content: end; padding-bottom: var(--space-8); }
+    .team__title { font-size: clamp(2.25rem, 11vw, 3rem); }
+    .team__head { margin-bottom: var(--space-4); }
+    .team__statement { margin-bottom: var(--space-4); font-size: 1rem; }
+    .step__btn { padding-block: 0.7rem; }
+    .team__cta { margin-top: var(--space-4); }
+    .team__legend { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .team.is-live { height: auto; }
+    .sc { opacity: 1; transform: none; filter: none; }
+  }
+</style>

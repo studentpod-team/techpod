@@ -4,7 +4,7 @@
 import Button from '../../components/Button.astro';
 import { site } from '../../config/site';
 
-const { eyebrow, headline, lead, primary, secondary } = site.copy.hero;
+const { eyebrow, headline, lead, note, primary, secondary } = site.copy.hero;
 ---
 
 <section class="hero" aria-labelledby="hero-title" data-hero>
@@ -21,6 +21,7 @@ const { eyebrow, headline, lead, primary, secondary } = site.copy.hero;
       {headline.map((w, i) => <><span class="hero__line" style={`--l:${i}`}><span class="hero__line-in">{w}</span></span>{' '}</>)}
     </h1>
     <p class="hero__lead">{lead}</p>
+    <p class="hero__note">{note}</p>
     <div class="hero__actions">
       <Button href="#projects">{primary}</Button>
       <Button href="#contact" variant="ghost">{secondary}</Button>
@@ -104,6 +105,7 @@ const { eyebrow, headline, lead, primary, secondary } = site.copy.hero;
   .hero__line-in { display: inline-block; }
 
   .hero__lead { max-width: 46ch; margin: var(--space-8) 0 0; font-size: var(--text-lead); font-weight: 400; line-height: 1.6; color: var(--color-text-soft); text-wrap: balance; }
+  .hero__note { max-width: 46ch; margin: var(--space-4) 0 0; font-size: 0.9375rem; font-weight: 500; color: var(--color-accent-strong); text-wrap: balance; }
   .hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); margin-top: var(--space-12); }
 
   /* ---- Frame details: anchor the bottom corners (scroll cue, hidden on small screens) ---- */

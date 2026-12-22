@@ -113,8 +113,9 @@ if (wrap && move && bot && bubble && textEl && ctaEl) {
   const sections: { sel: string; mood: Base; say: string }[] = [
     { sel: '[data-hero]', mood: 'hello', say: "Hi! I'm Pod, the TechPod bot." },
     { sel: '#tech', mood: 'code', say: 'Our stack.' },
-    { sel: '#services', mood: 'spark', say: 'Software, AI and cloud.' },
+    { sel: '#services', mood: 'spark', say: 'Software, AI, cloud and security.' },
     { sel: '#projects', mood: 'star', say: "Things we've built." },
+    { sel: '#team', mood: 'star', say: 'Growing talent together.' },
     { sel: '#pricing', mood: 'dollar', say: 'Pick how we work together.' },
     { sel: '#about', mood: 'heart', say: 'Nice to meet you.' },
     { sel: '#contact', mood: 'wink', say: "Let's talk." },
@@ -175,6 +176,7 @@ if (wrap && move && bot && bubble && textEl && ctaEl) {
   const servicesEl = document.querySelector('#services');
   const svcMap: [RegExp, Base, string][] = [
     [/\bAI\b/i, 'spark', 'AI agents that do real work.'],
+    [/secur/i, 'star', 'Secure by design.'],
     [/cloud/i, 'cloud', 'Cloud that scales quietly.'],
     [/software/i, 'code', 'Software built around you.'],
     [/web/i, 'code', 'Fast, accessible websites.'],

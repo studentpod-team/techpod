@@ -1,0 +1,33 @@
+{
+  "name": "Application & Cloud Security",
+  "text": "Security built into your software and cloud from day one, so your data and customers stay protected.",
+  "points": [
+    "Secure code review and vulnerability assessment",
+    "Cloud hardening, access control and backups",
+    "Secure CI/CD, login (MFA) and data protection"
+  ],
+  "visual": "cloud",
+  "width": "82%",
+  "order": 3,
+  "seoTitle": "Application & Cloud Security in Singapore",
+  "seoDescription": "Secure code review, vulnerability assessment, cloud hardening and DevSecOps for software and AI systems built for businesses in Singapore.",
+  "sections": [
+    {
+      "heading": "What it covers",
+      "text": "We review your code and dependencies for known weaknesses, run vulnerability assessments on web apps and APIs, harden cloud accounts and access controls, and build security checks into your deployment pipeline."
+    },
+    {
+      "heading": "For AI and data",
+      "text": "We add safeguards to AI agents and assistants, such as limiting what data they can reach, and handle personal data with Singapore's PDPA in mind."
+    },
+    {
+      "heading": "What we do not do",
+      "text": "We do not offer penetration testing or managed security monitoring. If you need those, we can introduce you to a licensed provider."
+    },
+    {
+      "heading": "Getting ready for certification",
+      "text": "We can help you close gaps ahead of an assessment such as CSA's Cyber Essentials mark."
+    }
+  ],
+  "related": []
+}
