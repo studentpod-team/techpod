@@ -19,7 +19,7 @@ const contactLinks = [
 
       <nav class="footer__col" aria-labelledby="footer-explore">
         <h2 id="footer-explore" class="footer__heading">Explore</h2>
-        <ul>{site.nav.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+        <ul class="footer__explore" style={`--rows:${Math.ceil(site.nav.length / 2)}`}>{site.nav.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
       </nav>
 
       <div class="footer__col">
@@ -50,6 +50,8 @@ const contactLinks = [
   .footer__tagline { margin: 0; max-width: 14ch; font-size: clamp(1.75rem, 2vw + 1rem, 2.5rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
   .footer__heading { margin: 0 0 var(--space-4); font-size: 0.8125rem; font-weight: 500; color: var(--color-text-muted); }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.125rem; }
+  /* Two columns, filled top-to-bottom: Home..Team | Pricing..FAQ */
+  .footer__explore { grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; column-gap: var(--space-8); }
   .footer__col a { display: inline-block; padding-block: 0.375rem; text-decoration: none; font-size: 0.9375rem; font-weight: 500; transition: color 200ms; }
   .footer__col a:hover { color: var(--color-accent-strong); }
 
@@ -75,6 +77,6 @@ const contactLinks = [
   .footer__social a:hover { color: var(--color-accent-strong); background: var(--color-surface); }
 
   @media (min-width: 52rem) {
-    .footer__top { grid-template-columns: 2fr 1fr 1fr; }
+    .footer__top { grid-template-columns: 2fr 1.5fr 1fr; }
   }
 </style>
