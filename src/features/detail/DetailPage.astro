@@ -1,5 +1,5 @@
 ---
-// Shared frame for the service and case study pages: header, one h1, content slot, call to action.
+// Shared minimalist studio frame for service and case study detail pages.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Nav from '../nav/Nav.astro';
 import Footer from '../footer/Footer.astro';
@@ -7,44 +7,392 @@ import Container from '../../components/Container.astro';
 import Button from '../../components/Button.astro';
 import { site } from '../../config/site';
 
+export interface MetaItem {
+  label: string;
+  value: string;
+  href?: string;
+  external?: boolean;
+}
+
 interface Props {
   title: string; // browser and search title, without the site name
   description: string;
   eyebrow: string;
   heading: string;
   lead: string;
+  backHref?: string;
+  backLabel?: string;
+  meta?: MetaItem[];
+  ctaHeading?: string;
+  jsonLd?: Record<string, unknown>;
 }
-const { title, description, eyebrow, heading, lead } = Astro.props;
+
+const {
+  title,
+  description,
+  eyebrow,
+  heading,
+  lead,
+  backHref = '/',
+  backLabel = 'Back to home',
+  meta = [],
+  ctaHeading = 'Have something like this in mind?',
+  jsonLd,
+} = Astro.props;
+
+const hasVisual = Astro.slots.has('visual');
 ---
 <BaseLayout title={`${title} | ${site.name}`} description={description}>
   <Nav />
   <main id="main">
     <Container>
       <article class="detail">
-        <header>
-          <p class="detail__eyebrow">{eyebrow}</p>
-          <h1>{heading}</h1>
-          <p class="detail__lead">{lead}</p>
+        <a class="detail__back" href={backHref}>
+          <span aria-hidden="true">←</span> {backLabel}
+        </a>
+
+        <header class:list={['detail__hero', { 'detail__hero--split': hasVisual }]}>
+          <div class="detail__head">
+            <p class="detail__eyebrow">{eyebrow}</p>
+            <h1>{heading}</h1>
+            <p class="detail__lead">{lead}</p>
+          </div>
+          {hasVisual && (
+            <div class="detail__visual">
+              <slot name="visual" />
+            </div>
+          )}
         </header>
-        <slot />
+
+        {meta.length > 0 && (
+          <dl class="detail__meta">
+            {meta.map((item) => (
+              <div>
+                <dt>{item.label}</dt>
+                <dd>
+                  {item.href ? (
+                    <a
+                      href={item.href}
+                      target={item.external ? '_blank' : undefined}
+                      rel={item.external ? 'noopener noreferrer' : undefined}
+                    >
+                      {item.value}
+                      {item.external && <span class="visually-hidden"> (opens in a new tab)</span>}
+                    </a>
+                  ) : (
+                    item.value
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        <div class="detail__body">
+          <slot />
+        </div>
+
         <footer class="detail__cta">
-          <p>Have something like this in mind?</p>
-          <Button href="/#contact">Start a project</Button>
+          <div class="detail__cta-copy">
+            <h2>{ctaHeading}</h2>
+            <p>Tell us about your goals and we will come back with clear next steps — usually within one business day.</p>
+          </div>
+          <div class="detail__cta-actions">
+            <Button href="/#contact">Start a project</Button>
+            <a class="detail__email" href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+          </div>
         </footer>
       </article>
     </Container>
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </main>
   <Footer />
 </BaseLayout>
 
 <style>
-  .detail { max-width: 48rem; padding-block: var(--space-12) var(--section-space); }
-  .detail__eyebrow { margin: 0 0 var(--space-4); font-size: var(--text-eyebrow); font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-accent-strong); }
-  h1 { margin: 0; font-size: var(--text-h2); line-height: 1.05; letter-spacing: -0.035em; text-wrap: balance; }
-  .detail__lead { margin: var(--space-6) 0 0; font-size: var(--text-lead); color: var(--color-text-soft); }
-  .detail :global(h2) { margin: var(--space-12) 0 var(--space-4); font-size: 1.5rem; letter-spacing: -0.02em; }
-  .detail :global(p) { line-height: 1.65; }
-  .detail :global(ul) { padding-left: 1.25rem; line-height: 1.8; }
-  .detail :global(a:not(.btn)) { color: var(--color-accent-strong); text-underline-offset: 4px; }
-  .detail__cta { margin-top: var(--space-12); padding-top: var(--space-8); border-top: 1px solid var(--color-border); }
+  .detail {
+    padding-block: var(--space-8) var(--section-space);
+  }
+  .detail__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    margin-bottom: var(--space-8);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: color var(--duration-fast), transform var(--duration-fast) var(--ease-out);
+  }
+  .detail__back span { transition: transform var(--duration-fast) var(--ease-out); }
+  .detail__back:hover { color: var(--color-text); }
+  .detail__back:hover span { transform: translateX(-3px); }
+
+  .detail__hero {
+    display: grid;
+    gap: var(--space-8);
+    align-items: center;
+  }
+  .detail__head { max-width: 44rem; }
+  .detail__eyebrow {
+    margin: 0 0 var(--space-4);
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-accent-strong);
+  }
+  .detail__eyebrow::before {
+    content: '';
+    width: 1.5rem;
+    height: 1px;
+    background: var(--color-accent);
+  }
+  h1 {
+    margin: 0;
+    font-size: var(--text-h2);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .detail__lead {
+    margin: var(--space-6) 0 0;
+    font-size: var(--text-lead);
+    line-height: 1.55;
+    color: var(--color-text-soft);
+    max-width: 52ch;
+  }
+  .detail__visual {
+    display: grid;
+    place-items: center;
+    padding: var(--space-8);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+
+  .detail__meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: var(--space-6);
+    margin: var(--space-12) 0 0;
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .detail__meta dt {
+    margin: 0 0 0.3rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .detail__meta dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+  .detail__meta a {
+    color: var(--color-accent-strong);
+    text-underline-offset: 4px;
+  }
+
+  .detail__body {
+    margin-top: var(--space-12);
+  }
+  .detail__body :global(h2) {
+    margin: 0 0 var(--space-4);
+    font-size: clamp(1.25rem, 1.4vw + 0.9rem, 1.625rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+  .detail__body :global(p) {
+    margin: 0;
+    line-height: 1.65;
+    color: var(--color-text-soft);
+  }
+  .detail__body :global(a:not(.btn)) {
+    color: var(--color-accent-strong);
+    text-underline-offset: 4px;
+  }
+
+  .detail__body :global(.detail-block) {
+    margin-top: var(--space-12);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--color-border);
+  }
+  .detail__body :global(.detail-block:first-child) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .detail__body :global(.detail-points) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+    max-width: 48rem;
+  }
+  .detail__body :global(.detail-points li) {
+    display: flex;
+    gap: 0.85rem;
+    align-items: baseline;
+    color: var(--color-text);
+    line-height: 1.5;
+  }
+  .detail__body :global(.detail-points li::before) {
+    content: '';
+    flex: none;
+    width: 1rem;
+    height: 1px;
+    background: var(--color-accent);
+    transform: translateY(-0.3em);
+  }
+  .detail__body :global(.detail-sections) {
+    display: grid;
+    gap: var(--space-8);
+  }
+  .detail__body :global(.detail-section) {
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-border);
+  }
+  .detail__body :global(.detail-cards) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+  }
+  .detail__body :global(.detail-card) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    text-decoration: none;
+    transition: border-color var(--duration-fast), transform var(--duration-base) var(--ease-out);
+  }
+  .detail__body :global(.detail-card:hover) {
+    border-color: var(--color-accent);
+    transform: translateY(-2px);
+  }
+  .detail__body :global(.detail-card strong) {
+    display: block;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--color-text);
+    letter-spacing: -0.015em;
+  }
+  .detail__body :global(.detail-card small) {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+  }
+  .detail__body :global(.detail-card span[aria-hidden='true']) {
+    color: var(--color-accent);
+    font-size: 1.125rem;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+  .detail__body :global(.detail-card:hover span[aria-hidden='true']) {
+    transform: translateX(4px);
+  }
+  .detail__body :global(.detail-pills) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+  .detail__body :global(.detail-pills a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text);
+    text-decoration: none;
+    transition: border-color var(--duration-fast), color var(--duration-fast), background-color var(--duration-fast);
+  }
+  .detail__body :global(.detail-pills a:hover) {
+    border-color: var(--color-accent);
+    color: var(--color-accent-strong);
+    background: color-mix(in srgb, var(--color-accent) 5%, var(--color-bg));
+  }
+
+  .detail__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    margin-top: var(--section-space);
+    padding: var(--space-8);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+  .detail__cta-copy { max-width: 34rem; }
+  .detail__cta h2 {
+    margin: 0 0 var(--space-2);
+    font-size: clamp(1.375rem, 1.5vw + 1rem, 2rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  .detail__cta p {
+    margin: 0;
+    color: var(--color-text-muted);
+    line-height: 1.55;
+  }
+  .detail__cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .detail__email {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-accent-strong);
+    text-underline-offset: 4px;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (min-width: 52rem) {
+    .detail__hero--split {
+      grid-template-columns: 1.2fr 0.9fr;
+      gap: 4rem;
+    }
+    .detail__body :global(.detail-sections) {
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-8) 3rem;
+    }
+    .detail__body :global(.detail-cards) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
 </style>

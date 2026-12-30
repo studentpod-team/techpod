@@ -4,7 +4,7 @@ import { site } from '../../config/site';
 
 const { email, whatsapp, phone, formEndpoint } = site.contact;
 const { lead } = site.copy.contact;
-const services = ['Website', 'Mobile app', 'UI/UX design', 'AI & automation', 'Custom software'];
+const services = ['AI & automation', 'Cloud & DevOps', 'Application & cloud security', 'Custom software', 'Website', 'Mobile app', 'UI/UX design'];
 ---
 <div class="contact-wrap">
 <Section id="contact" eyebrow="Contact" title="Let's build something great.">
@@ -83,7 +83,7 @@ const services = ['Website', 'Mobile app', 'UI/UX design', 'AI & automation', 'C
   }
   .contact__big:hover, .contact__big:focus-visible { background-size: 100% 2px; }
   .copy {
-    position: relative; min-height: 2rem; padding: 0 0.9rem; border: 1px solid var(--color-border); border-radius: var(--radius-pill);
+    position: relative; min-height: 2.5rem; padding: 0 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-pill);
     background: none; color: var(--color-text-muted); font: inherit; font-size: 0.8125rem; font-weight: 500; cursor: pointer;
     transition: border-color 200ms, color 200ms, background-color 200ms;
   }
@@ -106,15 +106,15 @@ const services = ['Website', 'Mobile app', 'UI/UX design', 'AI & automation', 'C
   .form label:focus-within { color: var(--color-accent-strong); }
   .form input:not([type='checkbox']), .form textarea {
     font: inherit; padding: var(--space-4); color: var(--color-text);
-    background: var(--color-surface); border: 1px solid transparent; border-radius: var(--radius-sm);
+    background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm);
     transition: border-color 200ms, background-color 200ms, box-shadow 200ms;
   }
-  .form input:not([type='checkbox']):hover, .form textarea:hover { border-color: var(--color-border); }
+  .form input:not([type='checkbox']):hover, .form textarea:hover { border-color: var(--color-border-strong); }
   .form input:not([type='checkbox']):focus, .form textarea:focus { background: var(--color-bg); border-color: var(--color-accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent); }
   .form textarea { resize: vertical; }
   /* Validation hint appears only after the user has interacted (:user-invalid). */
-  .hint { display: none; font-size: 0.8125rem; font-weight: 400; color: #b42318; }
-  .form input:user-invalid, .form textarea:user-invalid { border-color: #b42318; }
+  .hint { display: none; font-size: 0.8125rem; font-weight: 400; color: var(--color-error); }
+  .form input:user-invalid, .form textarea:user-invalid { border-color: var(--color-error); }
   .form input:user-invalid ~ .hint, .form textarea:user-invalid ~ .hint { display: block; }
 
   /* Service chips: real checkboxes, styled as pills. */
@@ -134,13 +134,14 @@ const services = ['Website', 'Mobile app', 'UI/UX design', 'AI & automation', 'C
   .chip:active span { transform: scale(0.97); }
   .plan-chip { display: inline-flex; align-items: center; gap: 0.5rem; margin: var(--space-4) 0 0; padding: 0.4rem 0.4rem 0.4rem 0.9rem; border-radius: var(--radius-pill); background: var(--color-accent-tint); color: var(--color-accent-strong); font-size: 0.875rem; }
   .plan-chip[hidden] { display: none; }
-  .plan-chip button { width: 1.5rem; height: 1.5rem; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--color-accent-strong) 14%, transparent); color: inherit; font: inherit; line-height: 1; cursor: pointer; }
+  .plan-chip button { width: 1.875rem; height: 1.875rem; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--color-accent-strong) 14%, transparent); color: inherit; font: inherit; line-height: 1; cursor: pointer; }
   .plan-chip button:hover { background: color-mix(in srgb, var(--color-accent-strong) 26%, transparent); }
 
   .form__actions { display: flex; flex-wrap: wrap; gap: var(--space-4); }
   .form__submit, .form__wa { min-height: 3rem; padding: 0 var(--space-8); border-radius: var(--radius-pill); cursor: pointer; font: inherit; font-weight: 600; transition: background-color 200ms, border-color 200ms, transform 200ms var(--ease-out); }
   .form__submit { position: relative; flex: 1 1 12rem; border: 0; background: var(--color-text); color: var(--color-on-accent); }
   .form__submit:hover { background: var(--color-accent-strong); }
+  .form__submit:disabled { opacity: 0.7; cursor: wait; }
   .form__wa { border: 1px solid var(--color-border); background: none; color: var(--color-text); }
   .form__wa:hover { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 6%, var(--color-bg)); }
   .form__submit:active, .form__wa:active { transform: scale(0.98); }
@@ -150,7 +151,7 @@ const services = ['Website', 'Mobile app', 'UI/UX design', 'AI & automation', 'C
   .form__submit[data-state='busy'] .s-busy, .form__submit[data-state='done'] .s-done { display: inline; }
   .form__submit[data-state='done'] { background: var(--color-accent-strong); }
   .form__trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; } /* honeypot: bots fill it, people never see it */
-  .form__status[data-tone='error'] { color: #b42318; }
+  .form__status[data-tone='error'] { color: var(--color-error); }
   .form__status { min-height: 1.25rem; margin: 0; font-size: 0.875rem; color: var(--color-text-muted); }
   .form__status a { color: var(--color-accent-strong); }
 

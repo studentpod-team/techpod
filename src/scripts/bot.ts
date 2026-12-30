@@ -118,8 +118,8 @@ if (wrap && move && bot && bubble && textEl && ctaEl) {
     { sel: '#team', mood: 'star', say: 'Growing talent together.' },
     { sel: '#pricing', mood: 'dollar', say: 'Pick how we work together.' },
     { sel: '#about', mood: 'heart', say: 'Nice to meet you.' },
-    { sel: '#contact', mood: 'wink', say: "Let's talk." },
     { sel: '#faq', mood: 'question', say: 'Ask away.' },
+    { sel: '#contact', mood: 'wink', say: "Let's talk." },
   ];
   const targets = sections.map((s) => ({ ...s, el: document.querySelector(s.sel) })).filter((s): s is typeof s & { el: Element } => !!s.el);
   const inView = new Set<Element>();
@@ -191,38 +191,6 @@ if (wrap && move && bot && bubble && textEl && ctaEl) {
     svcNow = { mood: hit[1], say: hit[2] };
     if (servicesEl && inView.has(servicesEl)) setBase(hit[1], hit[2]);
   });
-
-  // Projects: hovering a card makes Pod notice it.
-  const projects = document.querySelector('[data-projects]');
-  let lastProject: Element | null = null;
-  projects?.addEventListener('pointerover', (e) => {
-    if ((e as PointerEvent).pointerType !== 'mouse' || override || sleeping) return;
-    const card = (e.target as Element).closest<HTMLElement>('.project');
-    if (!card || card === lastProject) return;
-    lastProject = card;
-    if (card.dataset.title) talk(`Ooh, ${card.dataset.title}!`, { ms: 2200 });
-  });
-  projects?.addEventListener('pointerleave', () => { lastProject = null; });
-
-  // Scrolling way too fast (desktop only; link jumps don't count) makes Pod dizzy.
-  let navJump = 0;
-  document.addEventListener('click', (e) => { if ((e.target as Element).closest('a[href*="#"], [data-story-dot], [data-story-item]')) navJump = performance.now() + 2500; });
-  let lastY = scrollY;
-  let lastT = performance.now();
-  let fast = 0;
-  let scrollCool = 0;
-  addEventListener('scroll', () => {
-    const t = performance.now();
-    const v = (Math.abs(scrollY - lastY) / Math.max(1, t - lastT)) * 1000; // px per second
-    lastY = scrollY; lastT = t;
-    fast = v > 5500 ? fast + 1 : Math.max(0, fast - 1);
-    if (fast >= 5 && t > scrollCool && t > navJump && !override && !sleeping && !reduce.matches && finePointer.matches) {
-      scrollCool = t + 10000;
-      fast = 0;
-      setOverride('dizzy', 1800);
-      talk('Whoa, slow down!', { speech: true, ms: 1600 });
-    }
-  }, { passive: true });
 
   // Idle: after a while Pod looks around, then dozes off; any activity wakes it with a wave.
   let lastActive = performance.now();

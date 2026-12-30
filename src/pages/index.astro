@@ -23,13 +23,17 @@ import { site } from '../config/site';
     <Services />
     <Projects />
     <Team />
+    <div data-pin-sentinel aria-hidden="true"></div>
     <div class="pin" data-pin><Pricing /></div>
     <About />
-    <Contact />
     <Faq />
+    <Contact />
   </main>
   <Footer />
   <Bot />
+  <script>
+    import '../scripts/bot';
+  </script>
 </BaseLayout>
 
 <style>

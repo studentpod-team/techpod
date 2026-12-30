@@ -36,7 +36,7 @@ const { statement, reasons } = site.copy.about;
     border-radius: calc(var(--radius) * 2) calc(var(--radius) * 2) 0 0;
     box-shadow: 0 -40px 80px -20px rgba(0, 0, 0, 0.35);
     --color-border: var(--color-border-inverse);
-    --color-accent: var(--color-accent-on-dark); /* bright teal for the dark surface */
+    --color-accent: var(--color-accent-on-dark);
     view-timeline: --about block; /* drives the pricing "recede" effect (see pages/index.astro) */
   }
   .about__glow {
@@ -48,12 +48,13 @@ const { statement, reasons } = site.copy.about;
 
   .about__head { margin-bottom: var(--space-12); }
   .about__eyebrow { margin: 0 0 var(--space-6); font-size: var(--text-eyebrow); font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-accent); }
-  .about__title { margin: 0; font-size: var(--text-display-xl); font-weight: 800; line-height: 0.95; letter-spacing: -0.055em; white-space: nowrap; }
+  /* Keeps Phase 1 320px fix (no white-space: nowrap) */
+  .about__title { margin: 0; font-size: clamp(2.5rem, 11vw, 10rem); font-weight: 800; line-height: 0.95; letter-spacing: -0.055em; text-wrap: balance; }
   .about__title span { color: transparent; -webkit-text-stroke: 1.5px var(--color-accent); }
 
   .about__statement { margin: 0 0 calc(var(--space-12) * 2); max-width: 26ch; font-size: clamp(1.5rem, 2.6vw + 0.75rem, 3.25rem); line-height: 1.15; letter-spacing: -0.03em; font-weight: 600; color: rgba(255, 255, 255, 0.92); text-wrap: balance; }
 
-  .reasons { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-6); counter-reset: none; }
+  .reasons { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-6); }
   .reason {
     position: relative; padding: var(--space-8); border: 1px solid var(--color-border-inverse); border-radius: var(--radius);
     background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));

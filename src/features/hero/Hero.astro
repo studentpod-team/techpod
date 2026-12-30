@@ -1,24 +1,40 @@
 ---
-// Hero: type-led, with a quiet ambient background (glow + dot grid) so the space feels alive, not blank.
-// Static HTML + CSS; scripts/motion.ts only adds the pointer-follow highlight on hover-capable devices.
+// Hero: architectural minimalist layout — subtle engineering grid, framed container rails, calm teal aura,
+// bold type with signature teal periods, and a grounded factual proof bar at the bottom.
 import Button from '../../components/Button.astro';
 import { site } from '../../config/site';
 
 const { eyebrow, headline, lead, note, primary, secondary } = site.copy.hero;
+const facts = [
+  { label: 'Location', value: 'Singapore & online' },
+  { label: 'Fixed-scope', value: 'From S$1,800' },
+  { label: 'Capabilities', value: 'Software, AI, Cloud & Security' },
+  { label: 'Reply time', value: 'Within 1 business day' },
+];
 ---
 
 <section class="hero" aria-labelledby="hero-title" data-hero>
   <div class="hero__bg" aria-hidden="true">
-    <span class="hero__glow hero__glow--a"></span>
-    <span class="hero__glow hero__glow--b"></span>
-    <span class="hero__dots"></span>
-    <span class="hero__dots hero__dots--lit"></span>
+    <span class="hero__aura"></span>
+    <span class="hero__grid"></span>
+    <span class="hero__rails"></span>
+    <span class="hero__dots-lit"></span>
   </div>
 
   <div class="hero__inner">
+    <p class="hero__eyebrow">{eyebrow}</p>
     <h1 id="hero-title" class="hero__title">
-      <span class="hero__eyebrow">{eyebrow}</span>{' '}
-      {headline.map((w, i) => <><span class="hero__line" style={`--l:${i}`}><span class="hero__line-in">{w}</span></span>{' '}</>)}
+      {headline.map((w, i) => {
+        const hasDot = w.endsWith('.');
+        const word = hasDot ? w.slice(0, -1) : w;
+        return (
+          <>
+            <span class="hero__line" style={`--l:${i}`}>
+              <span class="hero__line-in">{word}{hasDot && <span class="hero__dot">.</span>}</span>
+            </span>{' '}
+          </>
+        );
+      })}
     </h1>
     <p class="hero__lead">{lead}</p>
     <p class="hero__note">{note}</p>
@@ -28,7 +44,14 @@ const { eyebrow, headline, lead, note, primary, secondary } = site.copy.hero;
     </div>
   </div>
 
-  <a class="hero__scroll" href="#services" aria-label="Scroll to services"><span>Scroll</span><i aria-hidden="true"></i></a>
+  <dl class="hero__bar">
+    {facts.map((f) => (
+      <div>
+        <dt>{f.label}</dt>
+        <dd>{f.value}</dd>
+      </div>
+    ))}
+  </dl>
 </section>
 
 <style>
@@ -37,111 +60,202 @@ const { eyebrow, headline, lead, note, primary, secondary } = site.copy.hero;
     isolation: isolate;
     overflow: hidden;
     display: grid;
-    place-items: center;
+    grid-template-rows: 1fr auto;
+    justify-items: center;
     min-height: calc(100svh - var(--nav-height));
-    padding: var(--space-12) var(--gutter);
+    padding: var(--space-8) var(--gutter) 0;
     text-align: center;
-    --mx: 50%; --my: 45%;
+    --mx: 50%;
+    --my: 45%;
   }
 
-  /* ---- Ambient background: glow + masked dot grid, all behind the type ---- */
-  .hero__bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-  /* The "glow" is made of dots: a larger teal dot grid, masked by a radial fade so it reads as a soft halftone glow. */
-  .hero__glow {
-    position: absolute; will-change: transform;
-    background-image: radial-gradient(circle, var(--color-text) 1.6px, transparent 2.1px);
-    background-size: 22px 22px;
-    -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
-            mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
-    opacity: 0.12; /* neutral halftone: teal is kept for the pointer-lit dots and the headline stops */
+  /* ---- Architectural background: subtle grid, vertical frame rails, calm teal aura & pointer highlight ---- */
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
   }
-  .hero__glow--a { width: 46rem; max-width: 90vw; aspect-ratio: 1; top: -22%; right: -12%; }
-  .hero__glow--b { width: 38rem; max-width: 80vw; aspect-ratio: 1; bottom: -26%; left: -12%; }
-
-  /* Dots fade out around the centre (keeps the title clean) and at the edges. */
-  .hero__dots {
-    position: absolute; inset: 0;
-    background-image: radial-gradient(circle, color-mix(in srgb, var(--color-text) 35%, transparent) 1px, transparent 1.4px);
-    background-size: 28px 28px;
-    opacity: 0.4;
-    -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 22%, #000 78%, transparent 100%);
-            mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 22%, #000 78%, transparent 100%);
+  .hero__aura {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse 52% 44% at 50% 38%,
+      color-mix(in srgb, var(--color-accent) 9%, transparent),
+      transparent 72%
+    );
   }
-  /* Brighter dots revealed only near the pointer (position set by scripts/motion.ts). */
-  .hero__dots--lit {
+  .hero__grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(0, 0, 0, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.045) 1px, transparent 1px);
+    background-size: 64px 64px;
+    background-position: center top;
+    -webkit-mask-image: radial-gradient(ellipse 84% 74% at 50% 44%, #000 34%, transparent 100%);
+            mask-image: radial-gradient(ellipse 84% 74% at 50% 44%, #000 34%, transparent 100%);
+  }
+  .hero__rails {
+    position: absolute;
+    inset: 0;
+    width: calc(100% - var(--gutter) * 2);
+    max-width: var(--max-width);
+    margin-inline: auto;
+    border-inline: 1px solid rgba(0, 0, 0, 0.06);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 88%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 88%, transparent 100%);
+  }
+  /* Pointer-lit teal dots (position driven by scripts/motion.ts on fine-pointer hover devices). */
+  .hero__dots-lit {
+    position: absolute;
+    inset: 0;
     opacity: 0;
-    background-image: radial-gradient(circle, var(--color-accent) 1.1px, transparent 1.6px);
-    -webkit-mask-image: radial-gradient(circle 11rem at var(--mx) var(--my), #000, transparent 100%);
-            mask-image: radial-gradient(circle 11rem at var(--mx) var(--my), #000, transparent 100%);
-    transition: opacity 600ms var(--ease-out);
+    background-image: radial-gradient(circle, var(--color-accent) 1.3px, transparent 1.8px);
+    background-size: 32px 32px;
+    background-position: center top;
+    -webkit-mask-image: radial-gradient(circle 12rem at var(--mx) var(--my), #000, transparent 100%);
+            mask-image: radial-gradient(circle 12rem at var(--mx) var(--my), #000, transparent 100%);
+    transition: opacity 500ms var(--ease-out);
   }
-  .hero.is-pointer .hero__dots--lit { opacity: 0.7; }
+  .hero.is-pointer .hero__dots-lit { opacity: 0.72; }
 
-  .hero__inner { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: var(--max-width); }
+  /* ---- Main copy column ---- */
+  .hero__inner {
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: var(--max-width);
+    padding-block: var(--space-8);
+  }
 
   .hero__eyebrow {
-    display: flex; align-items: center; justify-content: center; gap: var(--space-4);
-    margin: 0 0 var(--space-8);
-    font-size: var(--text-eyebrow); font-weight: 500; line-height: 1.5; letter-spacing: 0.24em; text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    margin: 0 0 var(--space-6);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
     color: var(--color-accent-strong);
   }
-  .hero__eyebrow::before, .hero__eyebrow::after { content: ''; width: 2rem; height: 1px; background: var(--color-accent); }
+  .hero__eyebrow::before,
+  .hero__eyebrow::after {
+    content: '';
+    width: 2rem;
+    height: 1px;
+    background: var(--color-accent);
+  }
   .hero__eyebrow::before { transform-origin: right; }
   .hero__eyebrow::after { transform-origin: left; }
-  /* Phones: the line wraps, so drop the side rules. */
   @media (max-width: 39.99rem) {
-    .hero__eyebrow { letter-spacing: 0.16em; }
-    .hero__eyebrow::before, .hero__eyebrow::after { display: none; }
+    .hero__eyebrow { letter-spacing: 0.14em; }
+    .hero__eyebrow::before,
+    .hero__eyebrow::after { display: none; }
   }
 
   .hero__title {
     margin: 0;
-    font-size: clamp(3.25rem, 10vw, 9rem);
-    font-weight: 500; line-height: 0.98; letter-spacing: -0.06em;
-    padding-right: 0.06em; /* optical balance: negative tracking leaves extra space after the last glyph */
+    font-size: var(--text-display);
+    font-weight: 700;
+    line-height: 0.96;
+    letter-spacing: -0.055em;
+    padding-right: 0.05em; /* optical balance for negative tracking */
   }
-  /* Masked line: the word slides up from behind its own baseline. */
-  .hero__line { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+  .hero__line { display: block; overflow: hidden; padding-bottom: 0.12em; margin-bottom: -0.12em; }
   .hero__line-in { display: inline-block; }
+  .hero__dot { color: var(--color-accent); }
 
-  .hero__lead { max-width: 46ch; margin: var(--space-8) 0 0; font-size: var(--text-lead); font-weight: 400; line-height: 1.6; color: var(--color-text-soft); text-wrap: balance; }
-  .hero__note { max-width: 46ch; margin: var(--space-4) 0 0; font-size: 0.9375rem; font-weight: 500; color: var(--color-accent-strong); text-wrap: balance; }
-  .hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); margin-top: var(--space-12); }
+  .hero__lead {
+    max-width: 48ch;
+    margin: var(--space-6) 0 0;
+    font-size: var(--text-lead);
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--color-text-soft);
+    text-wrap: balance;
+  }
+  .hero__note {
+    max-width: 46ch;
+    margin: 0.75rem 0 0;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-accent-strong);
+    text-wrap: balance;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+  }
 
-  /* ---- Frame details: anchor the bottom corners (scroll cue, hidden on small screens) ---- */
-  .hero__scroll { display: none; }
+  /* ---- Grounded bottom studio proof bar (replaces overlapping bottom-right scroll cue) ---- */
+  .hero__bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-6);
+    width: 100%;
+    max-width: var(--max-width);
+    margin: 0;
+    padding: var(--space-6) 0;
+    border-top: 1px solid var(--color-border);
+    text-align: left;
+  }
+  .hero__bar dt {
+    margin: 0 0 0.2rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .hero__bar dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--color-text);
+  }
 
-  @media (min-width: 40rem) {
-    .hero__scroll {
-      position: absolute; right: var(--gutter); bottom: var(--space-8);
-      display: inline-flex; align-items: center; gap: 0.75rem; text-decoration: none;
-      font-size: var(--text-eyebrow); letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-text-muted);
-      transition: color 200ms;
+  @media (max-width: 51.99rem) {
+    .hero__bar { padding-right: 4.25rem; } /* keep bottom-right clear of floating Pod bot on narrow screens */
+  }
+  @media (min-width: 52rem) {
+    .hero__bar {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      padding-block: var(--space-6);
     }
-    .hero__scroll:hover { color: var(--color-text); }
-    .hero__scroll i { position: relative; width: 1px; height: 2.5rem; background: var(--color-border); overflow: hidden; }
-    .hero__scroll i::after { content: ''; position: absolute; inset: 0; background: var(--color-accent); transform: translateY(-100%); }
+    .hero__bar > div {
+      padding-inline: var(--space-6);
+    }
+    .hero__bar > div:first-child { padding-left: 0; }
+    .hero__bar > div:last-child { padding-right: 0; }
+    .hero__bar > div + div {
+      border-left: 1px solid var(--color-border);
+    }
   }
 
-  /* ---- Motion (all off under reduced motion) ---- */
+  /* ---- Motion (fast, ≤500ms, fully off under reduced motion) ---- */
   @media (prefers-reduced-motion: no-preference) {
-    .hero__glow--a { animation: drift-a 22s ease-in-out infinite alternate; }
-    .hero__glow--b { animation: drift-b 28s ease-in-out infinite alternate; }
-
-    .hero__eyebrow { animation: rise 1.1s var(--ease-out) both; }
-    .hero__eyebrow::before, .hero__eyebrow::after { animation: draw 1.2s var(--ease-out) 150ms both; }
-    .hero__line-in { animation: slide-up 1.2s var(--ease-out) calc(150ms + var(--l, 0) * 120ms) both; }
-    .hero__lead { animation: rise 1.1s var(--ease-out) 600ms both; }
-    .hero__actions { animation: rise 1.1s var(--ease-out) 750ms both; }
-    .hero__scroll { animation: rise 1.1s var(--ease-out) 800ms both; }
-
-    .hero__scroll i::after { animation: scroll-line 2.4s var(--ease-out) 1.4s infinite; }
+    .hero__eyebrow { animation: rise 420ms var(--ease-out) both; }
+    .hero__eyebrow::before,
+    .hero__eyebrow::after { animation: draw 480ms var(--ease-out) 60ms both; }
+    .hero__line-in { animation: slide-up 480ms var(--ease-out) calc(60ms + var(--l, 0) * 60ms) both; }
+    .hero__lead { animation: rise 450ms var(--ease-out) 200ms both; }
+    .hero__note { animation: rise 450ms var(--ease-out) 260ms both; }
+    .hero__actions { animation: rise 450ms var(--ease-out) 320ms both; }
+    .hero__bar { animation: rise 450ms var(--ease-out) 380ms both; }
   }
 
-  @keyframes rise { from { opacity: 0; transform: translateY(1.25rem); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(1rem); } }
   @keyframes slide-up { from { transform: translateY(110%); } }
   @keyframes draw { from { transform: scaleX(0); } }
-  @keyframes drift-a { to { transform: translate3d(-6%, 8%, 0) scale(1.08); } }
-  @keyframes drift-b { to { transform: translate3d(8%, -6%, 0) scale(1.1); } }
-  @keyframes scroll-line { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(100%); } }
 </style>
