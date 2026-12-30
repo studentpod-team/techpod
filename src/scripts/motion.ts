@@ -54,79 +54,76 @@ if (story) {
     }, { threshold: 0.6 });
     seen.observe(stage);
   }
-  items.forEach((el, i) => {
-    io.observe(el);
-    el.addEventListener('click', () => goTo(i)); // mouse convenience; keyboard users get the dot buttons
-  });
+  items.forEach((el) => io.observe(el));
   dots.forEach((el, i) => el.addEventListener('click', () => goTo(i)));
 }
 
-// 2) Pricing pin: stick when the section's bottom edge reaches the viewport bottom, so a section
-//    taller than the screen is scrolled through fully before About slides over it.
+// 2) Pricing pin + reliable same-page anchor navigation.
+//    The pin sticks when its bottom edge reaches the viewport bottom so tall pricing cards scroll through
+//    fully before About slides over them. A non-sticky sentinel directly before `.pin` gives the exact
+//    static flow position of #pricing (immune to Astro emitting <script> tags between sections).
 const pin = document.querySelector<HTMLElement>('[data-pin]');
+const pinSentinel = document.querySelector<HTMLElement>('[data-pin-sentinel]');
+const pricingTop = () => {
+  const navH = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  if (pinSentinel) return Math.max(0, pinSentinel.getBoundingClientRect().top + window.scrollY - navH);
+  if (!pin) return 0;
+  let prev = pin.previousElementSibling;
+  while (prev && (prev.tagName === 'SCRIPT' || prev.tagName === 'STYLE' || prev.tagName === 'TEMPLATE')) {
+    prev = prev.previousElementSibling;
+  }
+  return prev ? Math.max(0, prev.getBoundingClientRect().bottom + window.scrollY - navH) : 0;
+};
+
 if (pin) {
   const setTop = () => pin.style.setProperty('--pin-top', `${Math.min(0, window.innerHeight - pin.offsetHeight)}px`);
   new ResizeObserver(setTop).observe(pin);
   window.addEventListener('resize', setTop);
   setTop();
 
-  // A stuck sticky element reports its stuck position, so the native #pricing jump lands on About (which
-  // covers it). Scroll to where the pin sits in normal flow (just below the previous section) instead.
-  const prev = pin.previousElementSibling;
-  document.querySelectorAll<HTMLAnchorElement>('a[href$="#pricing"]').forEach((a) => {
-    a.addEventListener('click', (e) => {
-      if (!prev) return;
-      e.preventDefault();
-      const navH = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-      const top = prev.getBoundingClientRect().bottom + window.scrollY - navH;
-      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
-      history.pushState(null, '', '#pricing');
-    });
-  });
+  // Direct loads / history navigation to /#pricing from subpages or back-forward buttons.
+  const snapPricing = () => {
+    if (location.hash === '#pricing') window.scrollTo({ top: pricingTop(), behavior: 'auto' });
+  };
+  requestAnimationFrame(snapPricing);
+  window.addEventListener('hashchange', snapPricing);
+  window.addEventListener('load', snapPricing, { once: true });
 }
 
-// 3) Projects: the project nearest the viewport centre is "active" (others' text recedes, see ProjectCard.astro).
-const projectGrid = document.querySelector<HTMLElement>('[data-projects]');
-if (projectGrid) {
-  const projects = [...projectGrid.querySelectorAll<HTMLElement>('.project')];
-  const pio = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        projectGrid.classList.add('has-focus'); // only dim once something is actually active
-        projects.forEach((el) => el.classList.toggle('is-active', el === e.target));
-      }
-    },
-    { rootMargin: '-45% 0px -45% 0px' },
-  );
-  projects.forEach((el) => pio.observe(el));
+// Intercept same-page hash links so repeat clicks on the current hash, #top, and sticky #pricing always work.
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[href*="#"]');
+  if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+  const url = new URL(a.href, location.href);
+  if (url.origin !== location.origin || url.pathname !== location.pathname) return;
+  const hash = url.hash;
+  if (!hash || hash === '#main' || hash === '#team') return; // skip link & Team.astro custom formed landing
 
-  // 4) Cursor "View" pill: hover-capable, fine-pointer devices with motion allowed only. Decorative; the link stays the real target.
-  const pill = document.querySelector<HTMLElement>('[data-cursor-pill]');
-  const canFollow = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches;
-  if (pill && canFollow) {
-    pill.classList.add('is-ready');
-    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
-    const tick = () => {
-      x += (tx - x) * 0.18;
-      y += (ty - y) * 0.18;
-      pill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.1 ? requestAnimationFrame(tick) : 0;
-    };
-    const move = (e: PointerEvent) => {
-      tx = e.clientX; ty = e.clientY;
-      if (!pill.classList.contains('is-on')) { x = tx; y = ty; } // appear at the pointer, don't fly in
-      if (!raf) raf = requestAnimationFrame(tick);
-    };
-    // Only the title link text triggers the pill, not the mockup or the rest of the card.
-    projectGrid.querySelectorAll<HTMLElement>('.project__line-in').forEach((el) => {
-      el.addEventListener('pointerenter', (e) => { move(e); pill.classList.add('is-on'); });
-      el.addEventListener('pointermove', move);
-      el.addEventListener('pointerleave', () => pill.classList.remove('is-on'));
-    });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const behavior: ScrollBehavior = reduce ? 'auto' : 'smooth';
+
+  if (hash === '#top') {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior });
+    if (location.hash !== hash) history.pushState(null, '', hash);
+    return;
   }
-}
+  if (hash === '#pricing' && pin) {
+    e.preventDefault();
+    window.scrollTo({ top: pricingTop(), behavior });
+    if (location.hash !== hash) history.pushState(null, '', hash);
+    return;
+  }
+  const target = document.getElementById(hash.slice(1));
+  if (target) {
+    e.preventDefault();
+    const navH = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - navH);
+    window.scrollTo({ top, behavior });
+    if (location.hash !== hash) history.pushState(null, '', hash);
+  }
+});
 
 // 5) Hero: the dot grid lights up under the pointer (hover-capable devices, motion allowed). Position is eased; CSS reads --mx/--my.
 const hero = document.querySelector<HTMLElement>('[data-hero]');
@@ -163,7 +160,11 @@ const mobileLinks = [...document.querySelectorAll<HTMLAnchorElement>('.nav__mobi
 const indicator = document.querySelector<HTMLElement>('.nav__indicator');
 // Scroll-spy only applies on the home page, where the sections are.
 if (spyLinks.length && document.querySelector('[data-hero]')) {
-  const targets = spyLinks.map((a, i) => ({ a, m: mobileLinks[i], el: a.hash && a.hash !== '#top' ? document.querySelector(a.hash) : null }));
+  type SpyTarget = { a?: HTMLAnchorElement; m?: HTMLAnchorElement; el: Element | null };
+  const targets: SpyTarget[] = spyLinks.map((a, i) => ({ a, m: mobileLinks[i], el: a.hash && a.hash !== '#top' ? document.querySelector(a.hash) : null }));
+  // Contact has no nav link; observing it after #faq overrides the sticky #pricing section underneath.
+  const contactEl = document.querySelector('#contact');
+  if (contactEl) targets.push({ el: contactEl });
   const live = new Set<Element>();
   let current: HTMLAnchorElement | undefined;
 
@@ -173,14 +174,18 @@ if (spyLinks.length && document.querySelector('[data-hero]')) {
     indicator.style.setProperty('--w', `${current.offsetWidth}px`);
   };
   const update = () => {
-    let cur = targets[0];
-    for (const t of targets) if (t.el && live.has(t.el)) cur = t; // later sections win (pricing stays pinned under about)
+    let cur: SpyTarget | undefined;
+    for (const t of targets) if (t.el && live.has(t.el)) cur = t;
     targets.forEach((t) => {
       const on = t === cur;
-      t.a.toggleAttribute('aria-current', on);
-      if (on) t.a.setAttribute('aria-current', 'true');
+      if (t.a) { t.a.toggleAttribute('aria-current', on); if (on) t.a.setAttribute('aria-current', 'true'); }
       if (t.m) { t.m.toggleAttribute('aria-current', on); if (on) t.m.setAttribute('aria-current', 'true'); }
     });
+    if (!cur?.a) {
+      current = undefined;
+      indicator?.classList.remove('is-ready');
+      return;
+    }
     if (cur.a !== current) {
       const first = !current;
       current = cur.a;
@@ -236,6 +241,7 @@ if (form) {
   const status = form.querySelector<HTMLElement>('[data-form-status]');
   const submit = form.querySelector<HTMLButtonElement>('.form__submit');
   let plan = '';
+  let sending = false;
 
   const setPlan = (name: string) => {
     plan = name;
@@ -243,6 +249,9 @@ if (form) {
   };
   document.querySelectorAll<HTMLAnchorElement>('a[data-plan]').forEach((a) => a.addEventListener('click', () => setPlan(a.dataset.plan ?? '')));
   form.querySelector('[data-plan-clear]')?.addEventListener('click', () => setPlan(''));
+  form.addEventListener('input', () => {
+    if (submit?.getAttribute('data-state') === 'done') submit.setAttribute('data-state', 'idle');
+  });
 
   const field = (n: string) => (form.elements.namedItem(n) as HTMLInputElement | null)?.value.trim() ?? '';
   const details = () => {
@@ -252,7 +261,8 @@ if (form) {
 
   // Preferred path: POST to the configured form backend and confirm in-page (no mail client needed).
   const sendToEndpoint = async (d: ReturnType<typeof details>) => {
-    submit?.setAttribute('data-state', 'busy');
+    sending = true;
+    if (submit) { submit.disabled = true; submit.setAttribute('data-state', 'busy'); }
     status?.removeAttribute('data-tone');
     try {
       const res = await fetch(endpoint, {
@@ -268,12 +278,15 @@ if (form) {
     } catch {
       submit?.setAttribute('data-state', 'idle');
       if (status) { status.setAttribute('data-tone', 'error'); status.innerHTML = `Sorry, that did not send. Please email us at <a href="mailto:${email}">${email}</a> or use WhatsApp.`; }
+    } finally {
+      sending = false;
+      if (submit) submit.disabled = false;
     }
   };
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (field('_gotcha')) return; // honeypot filled: silently drop
+    if (sending || field('_gotcha')) return; // ignore duplicate submits and honeypot bots
     const d = details();
     if (endpoint) { void sendToEndpoint(d); return; }
     // No backend configured: send a tidy, formatted email instead of the raw text/plain form post
@@ -285,10 +298,12 @@ if (form) {
       '',
       d.message,
     ].filter((l, i) => l !== '' || i > 3);
-    submit?.setAttribute('data-state', 'busy');
+    sending = true;
+    if (submit) { submit.disabled = true; submit.setAttribute('data-state', 'busy'); }
     setTimeout(() => {
       location.href = `mailto:${email}?subject=${encodeURIComponent(`Project enquiry from ${d.name}`)}&body=${encodeURIComponent(lines.join('\n'))}`;
-      submit?.setAttribute('data-state', 'done');
+      sending = false;
+      if (submit) { submit.disabled = false; submit.setAttribute('data-state', 'done'); }
       if (status) status.innerHTML = `Your email app should have opened with your message ready to send. If not, email us at <a href="mailto:${email}">${email}</a>.`;
     }, 700);
   });

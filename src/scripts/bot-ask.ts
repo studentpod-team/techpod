@@ -1,7 +1,7 @@
 // "Ask Pod": the chat panel under the FAQ. For now it answers a set of ready-made questions (rendered by
 // features/faq/Faq.astro as [data-ask-q] buttons). To plug in a real AI later, replace `answerFor()` with a call to
 // your endpoint (keep it returning { text, cta? }); the typing, thinking state and Pod's reactions stay as they are.
-import { blip, emote } from './bot-sound';
+import { blip, emote, isMuted, toggleMuted } from './bot-sound';
 
 export type AskApi = {
   face: (mood: string | null) => void; // temporary eyes (null = back to the section's face)
@@ -20,6 +20,7 @@ export function initAsk(api: AskApi) {
   const log = root?.querySelector<HTMLElement>('[data-ask-log]');
   const openBtn = root?.querySelector<HTMLButtonElement>('[data-ask-open]');
   const closeBtn = root?.querySelector<HTMLButtonElement>('[data-ask-close]');
+  const muteBtn = root?.querySelector<HTMLButtonElement>('[data-ask-mute]');
   const chips = [...(root?.querySelectorAll<HTMLButtonElement>('[data-ask-q]') ?? [])];
   const more = root?.querySelector<HTMLElement>('[data-ask-more]');
   if (!root || !panel || !log || !openBtn || !closeBtn || !more) return null;
@@ -126,6 +127,16 @@ export function initAsk(api: AskApi) {
     api.glide(1100);
     openBtn.focus({ preventScroll: true });
   };
+  const syncMute = () => {
+    if (!muteBtn) return;
+    const m = isMuted();
+    muteBtn.setAttribute('aria-pressed', String(m));
+    muteBtn.setAttribute('aria-label', m ? 'Unmute Pod sounds' : 'Mute Pod sounds');
+    muteBtn.textContent = m ? 'Muted' : 'Sound on';
+  };
+  muteBtn?.addEventListener('click', () => { toggleMuted(); syncMute(); });
+  syncMute();
+
   openBtn.addEventListener('click', open);
   closeBtn.addEventListener('click', close);
   root.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });

@@ -3,6 +3,17 @@
 //  - emote(): short feelings (EVE-like "woo-ooh", giggle, beep-boop, dizzy wobble, squeak, yawn, wake-up)
 // Sound only ever starts from a user click, so browser autoplay rules are respected.
 
+const MUTE_KEY = 'techpod:bot-muted';
+let muted = false;
+try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch { /* storage unavailable */ }
+
+export const isMuted = () => muted;
+export const setMuted = (v: boolean) => {
+  muted = v;
+  try { localStorage.setItem(MUTE_KEY, v ? '1' : '0'); } catch { /* storage unavailable */ }
+};
+export const toggleMuted = () => { setMuted(!muted); return muted; };
+
 let ctx: AudioContext | undefined;
 let master: GainNode | undefined;
 
@@ -33,6 +44,7 @@ type Note = {
 };
 
 const play = (notes: Note[]) => {
+  if (muted) return;
   const c = ensure();
   if (!c || !master) return;
   const t0 = c.currentTime + 0.01;

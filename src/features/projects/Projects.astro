@@ -11,15 +11,13 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
     <div class="rail" aria-hidden="true"><div class="rail__bar"><span class="rail__fill"></span></div></div>
     {projects.map((p, i) => <ProjectCard {...p.data} id={p.id} index={i} />)}
   </div>
-  <!-- Decorative cursor follower; positioned by scripts/motion.ts on hover-capable devices only. -->
-  <div class="cursor-pill" data-cursor-pill aria-hidden="true"><span class="cursor-pill__in">View <span>↗</span></span></div>
 </Section>
 
 <style>
   .lead { margin: calc(var(--space-6) * -1) 0 var(--space-8); max-width: 44ch; font-size: var(--text-lead); color: var(--color-text-muted); }
   .grid { position: relative; display: grid; gap: 0; view-timeline: --work block; }
 
-  /* Progress rail: a hairline that fills as you move through the work (scroll-driven; Chromium/Safari, wide screens). */
+  /* Progress rail: a subtle hairline that fills as you move through the work (scroll-driven; Chromium/Safari, wide screens). */
   .rail { display: none; }
   @supports (animation-timeline: view()) {
     @media (min-width: 52rem) and (prefers-reduced-motion: no-preference) {
@@ -29,15 +27,4 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
     }
   }
   @keyframes rail-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-
-  /* Cursor-following "View" pill. Hidden unless motion.ts activates it (fine pointer + hover + motion allowed). */
-  .cursor-pill { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; display: none; will-change: transform; }
-  .cursor-pill.is-ready { display: block; }
-  .cursor-pill__in {
-    display: inline-flex; gap: 0.35em; align-items: center; transform: translate(18px, 18px) scale(0.6); opacity: 0;
-    padding: 0.55rem 1rem; border-radius: var(--radius-pill); background: var(--color-accent-strong); color: var(--color-on-accent);
-    font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap;
-    transition: opacity 250ms var(--ease-out), transform 400ms var(--ease-out);
-  }
-  .cursor-pill.is-on .cursor-pill__in { opacity: 1; transform: translate(18px, 18px) scale(1); }
 </style>

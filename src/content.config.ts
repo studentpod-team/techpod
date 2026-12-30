@@ -44,7 +44,7 @@ const services = defineCollection({
     text: z.string(),
     points: z.array(z.string()).default([]), // short capability bullets under the description
     // Which illustration to show; mapped to a component in features/services/Services.astro
-    visual: z.enum(['browser', 'phone', 'canvas', 'graph', 'blocks', 'cloud']),
+    visual: z.enum(['browser', 'phone', 'canvas', 'graph', 'blocks', 'cloud', 'shield']),
     width: z.string().regex(/^\d+%$/), // visual width inside the sticky stage, e.g. "82%"
     order: z.number(),
     // Service page (pages/services/[id].astro)

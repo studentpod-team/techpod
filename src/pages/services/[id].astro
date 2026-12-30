@@ -1,6 +1,24 @@
 ---
 import { getCollection, type CollectionEntry } from 'astro:content';
-import DetailPage from '../../features/detail/DetailPage.astro';
+import DetailPage, { type MetaItem } from '../../features/detail/DetailPage.astro';
+import BrowserMockup from '../../components/visuals/BrowserMockup.astro';
+import PhoneMockup from '../../components/visuals/PhoneMockup.astro';
+import DesignCanvas from '../../components/visuals/DesignCanvas.astro';
+import NodeGraph from '../../components/visuals/NodeGraph.astro';
+import BlocksStack from '../../components/visuals/BlocksStack.astro';
+import CloudStack from '../../components/visuals/CloudStack.astro';
+import SecurityShield from '../../components/visuals/SecurityShield.astro';
+import { site } from '../../config/site';
+
+const visuals = {
+  browser: BrowserMockup,
+  phone: PhoneMockup,
+  canvas: DesignCanvas,
+  graph: NodeGraph,
+  blocks: BlocksStack,
+  cloud: CloudStack,
+  shield: SecurityShield,
+};
 
 export async function getStaticPaths() {
   const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
@@ -19,19 +37,106 @@ export async function getStaticPaths() {
   }));
 }
 
-interface Props { service: CollectionEntry<'services'>; others: CollectionEntry<'services'>[]; work: CollectionEntry<'projects'>[] }
+interface Props {
+  service: CollectionEntry<'services'>;
+  others: CollectionEntry<'services'>[];
+  work: CollectionEntry<'projects'>[];
+}
 const { service, others, work } = Astro.props;
-const { name, text, points, seoTitle, seoDescription, sections } = service.data;
+const { name, text, points, seoTitle, seoDescription, sections, visual, width } = service.data;
+const Visual = visuals[visual];
+const pageUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const homeUrl = Astro.site?.href;
+
+const meta: MetaItem[] = [
+  { label: 'Area served', value: 'Singapore & online' },
+  { label: 'Engagement', value: 'Fixed-scope or dedicated team', href: '/#pricing' },
+  { label: 'Related work', value: work.length > 0 ? `${work.length} project${work.length > 1 ? 's' : ''}` : 'Available on request' },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Service',
+      name,
+      description: seoDescription,
+      url: pageUrl,
+      areaServed: 'Singapore',
+      provider: { '@type': 'Organization', name: site.name, url: homeUrl },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: homeUrl },
+        { '@type': 'ListItem', position: 2, name: 'Services', item: homeUrl ? `${homeUrl}#services` : undefined },
+        { '@type': 'ListItem', position: 3, name, item: pageUrl },
+      ],
+    },
+  ],
+};
 ---
-<DetailPage title={seoTitle} description={seoDescription} eyebrow="Service" heading={name} lead={text}>
-  {points.length > 0 && <ul>{points.map((p) => <li>{p}</li>)}</ul>}
-  {sections.map((s) => <><h2>{s.heading}</h2><p>{s.text}</p></>)}
-  {work.length > 0 && (
-    <>
-      <h2>Related work</h2>
-      <ul>{work.map((p) => <li><a href={`/work/${p.id}/`}>{p.data.title}</a>: {p.data.category}</li>)}</ul>
-    </>
+<DetailPage
+  title={seoTitle}
+  description={seoDescription}
+  eyebrow="Service"
+  heading={name}
+  lead={text}
+  backHref="/#services"
+  backLabel="All services"
+  meta={meta}
+  ctaHeading={`Need help with ${name.toLowerCase()}?`}
+  jsonLd={jsonLd}
+>
+  <div slot="visual" class="story__visual is-active" style={`width:${width}`}>
+    <Visual />
+  </div>
+
+  {points.length > 0 && (
+    <section class="detail-block" aria-labelledby="included-heading">
+      <h2 id="included-heading">What's included</h2>
+      <ul class="detail-points">{points.map((p) => <li>{p}</li>)}</ul>
+    </section>
   )}
-  <h2>Other services</h2>
-  <ul>{others.map((s) => <li><a href={`/services/${s.id}/`}>{s.data.name}</a></li>)}</ul>
+
+  {sections.length > 0 && (
+    <section class="detail-block" aria-label="Service details">
+      <div class="detail-sections">
+        {sections.map((s) => (
+          <div class="detail-section">
+            <h2>{s.heading}</h2>
+            <p>{s.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {work.length > 0 && (
+    <section class="detail-block" aria-labelledby="related-heading">
+      <h2 id="related-heading">Related work</h2>
+      <ul class="detail-cards">
+        {work.map((p) => (
+          <li>
+            <a class="detail-card" href={`/work/${p.id}/`}>
+              <div>
+                <strong>{p.data.title}</strong>
+                <small>{p.data.category}</small>
+              </div>
+              <span aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="detail-block" aria-labelledby="other-services-heading">
+    <h2 id="other-services-heading">Other services</h2>
+    <ul class="detail-pills">
+      {others.map((s) => (
+        <li><a href={`/services/${s.id}/`}>{s.data.name}</a></li>
+      ))}
+    </ul>
+  </section>
 </DetailPage>

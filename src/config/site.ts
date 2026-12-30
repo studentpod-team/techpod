@@ -10,13 +10,10 @@ export const site = {
   ogImage: '/og.png' as string | undefined,
   cta: { label: 'Start a Project', href: '/#contact' },
   nav: [
-    { label: 'Home', href: '/#top' },
     { label: 'Services', href: '/#services' },
-    { label: 'Projects', href: '/#projects' },
-    { label: 'Team', href: '/#team' },
+    { label: 'Work', href: '/#projects' },
     { label: 'Pricing', href: '/#pricing' },
     { label: 'About', href: '/#about' },
-    { label: 'Contact', href: '/#contact' },
     { label: 'FAQ', href: '/#faq' },
   ],
   contact: {
@@ -67,7 +64,7 @@ export const site = {
       label: 'What we work with',
       rows: [
         ['Next.js', 'React', 'Vite', 'Astro', 'React Native', 'Tailwind CSS', 'TypeScript', 'JavaScript', 'Python', 'FastAPI', 'Node.js'],
-        ['Gemini', 'OpenAI', 'TensorFlow', 'Ollama', 'AWS', 'Vercel', 'Cloudflare', 'GoDaddy', 'Supabase', 'PostgreSQL', 'GitHub', 'Bitbucket'],
+        ['Gemini', 'OpenAI', 'TensorFlow', 'Ollama', 'AWS', 'Vercel', 'Cloudflare', 'Supabase', 'PostgreSQL', 'GitHub', 'Bitbucket'],
       ],
     },
     faq: [
